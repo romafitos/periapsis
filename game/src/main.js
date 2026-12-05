@@ -49,7 +49,7 @@ export function render(game, cam, clock, showHelp = false) {
     drawSurface(ctx, game, clock);
     drawTopBar(ctx, game);
     drawSurfaceGauges(game);
-    drawLog(ctx, game, 1018, 76, 246, 260);
+    drawLog(ctx, game, 994, 84, 270, 284);
     drawToast(ctx, game);
   } else if (game.mode === MODE.MAP) drawChart(ctx, game, clock);
   else if (game.mode === MODE.RELAY) drawRelay(ctx, game, clock);
@@ -60,9 +60,9 @@ export function render(game, cam, clock, showHelp = false) {
 /** The flight gauges, a little smaller, so oxygen stays in view on foot. */
 function drawSurfaceGauges(game) {
   ctx.save();
-  ctx.translate(16, 76);
-  ctx.scale(0.86, 0.86);
-  ctx.translate(-16, -76);
+  ctx.translate(16, 84);
+  ctx.scale(0.8, 0.8);
+  ctx.translate(-16, -84);
   drawGauges(ctx, game);
   ctx.restore();
 }

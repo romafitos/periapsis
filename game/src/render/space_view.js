@@ -10,11 +10,11 @@ import { railPosition } from '../orbits.js';
 import { currentSystem } from '../state.js';
 import { predictPath } from '../trajectory.js';
 import { ringRadius } from '../scanner.js';
-import { sx, sy, onScreen } from './camera.js';
+import { sx, sy, onScreen, clearOfHud } from './camera.js';
 import { drawBackdrop, drawStar, hexAlpha } from './backdrop.js';
 import { paintWorld } from './planets.js';
 import { drawShip } from './ship.js';
-import { label } from './text.js';
+import { label, font } from './text.js';
 
 const p = { x: 0, y: 0 };
 
@@ -33,9 +33,12 @@ export function drawSpace(ctx, game, cam, clock) {
   drawTrail(ctx, game.ship, cam);
   drawScanRing(ctx, game, cam);
   const ship = game.ship;
-  drawShip(ctx, sx(cam, ship.x), sy(cam, ship.y), ship.angle, 1.55, ship.burning, ship.turning, clock, ship.hitFlash);
+  drawShip(ctx, sx(cam, ship.x), sy(cam, ship.y), ship.angle, SHIP_SCALE, ship.burning, ship.turning, clock, ship.hitFlash);
   drawPopups(ctx, game, cam);
 }
+
+/** The hull is drawn big: it is the one silhouette the player steers. */
+const SHIP_SCALE = 2.3;
 
 function drawOrbits(ctx, sys, cam) {
   ctx.save();
@@ -127,7 +130,7 @@ function drawAnomalies(ctx, sys, cam, clock) {
       }
     }
     ctx.restore();
-    if (!a.logged) label(ctx, k.label, px, py + pr + 12, k.color, 12, 'center');
+    if (!a.logged && clearOfHud(px, py + pr + 14)) label(ctx, k.label, px, py + pr + 14, k.color, 15, 'center');
   }
 }
 
@@ -159,7 +162,7 @@ function drawRelay(ctx, sys, t, cam, clock) {
   ctx.beginPath();
   ctx.arc(px, py - s - 5, 3, 0, Math.PI * 2);
   ctx.fill();
-  label(ctx, 'RELAY · FILE + RESUPPLY', px, py + s + 14, COLORS.lime, 12, 'center');
+  if (clearOfHud(px, py + s + 16)) label(ctx, 'RELAY · FILE + RESUPPLY', px, py + s + 16, COLORS.lime, 15, 'center');
 }
 
 function drawWorlds(ctx, game, sys, cam) {
@@ -170,15 +173,16 @@ function drawWorlds(ctx, game, sys, cam) {
     const py = sy(cam, p.y);
     const pr = b.r * cam.zoom;
     paintWorld(ctx, b.world, px, py, pr, Math.atan2(-p.y, -p.x));
-    label(ctx, b.name, px, py + pr + 14, COLORS.text, 13, 'center');
+    if (!clearOfHud(px, py + pr + 16)) continue;
+    label(ctx, b.name, px, py + pr + 16, COLORS.text, 17, 'center');
     if (b.revealed && b.sites.length) {
       const n = b.sites.length;
       for (let i = 0; i < n; i += 1) {
         const s = b.sites[i];
-        const dx = px + (i - (n - 1) / 2) * 16;
-        const dy = py + pr + 30;
+        const dx = px + (i - (n - 1) / 2) * 20;
+        const dy = py + pr + 36;
         ctx.beginPath();
-        ctx.arc(dx, dy, 5.5, 0, Math.PI * 2);
+        ctx.arc(dx, dy, 7, 0, Math.PI * 2);
         ctx.fillStyle = s.done ? 'rgba(120,130,150,0.6)' : SITE_KINDS[s.kind].color;
         ctx.fill();
         if (s.kind === 'relic' && !s.done) {
@@ -188,7 +192,7 @@ function drawWorlds(ctx, game, sys, cam) {
         }
       }
     } else if (!b.revealed && b.landable) {
-      label(ctx, 'UNSCANNED', px, py + pr + 29, COLORS.dim, 11, 'center');
+      label(ctx, 'UNSCANNED', px, py + pr + 34, COLORS.dim, 14, 'center');
     }
   }
 }
@@ -223,7 +227,7 @@ function drawPath(ctx, game, sys, cam) {
     const a = 1 - i / n;
     ctx.fillStyle = crash ? 'rgba(255,95,109,' + (0.25 + a * 0.75) + ')' : 'rgba(95,227,255,' + (0.2 + a * 0.8) + ')';
     ctx.beginPath();
-    ctx.arc(sx(cam, pts[i * 2]), sy(cam, pts[i * 2 + 1]), 1.3 + a * 1.6, 0, Math.PI * 2);
+    ctx.arc(sx(cam, pts[i * 2]), sy(cam, pts[i * 2 + 1]), 1.8 + a * 2.4, 0, Math.PI * 2);
     ctx.fill();
   }
   if (crash) {
@@ -244,7 +248,7 @@ function drawPath(ctx, game, sys, cam) {
     ctx.beginPath();
     ctx.arc(x, y, 7, 0, Math.PI * 2);
     ctx.stroke();
-    label(ctx, 'PERIAPSIS ' + Math.round(path.closest.d - path.closest.body.r) + ' km', x + 12, y - 12, COLORS.amber, 12);
+    label(ctx, 'PERIAPSIS ' + Math.round(path.closest.d - path.closest.body.r) + ' km', x + 14, y - 14, COLORS.amber, 16);
   }
 }
 
@@ -255,8 +259,8 @@ function drawTrail(ctx, ship, cam) {
   ctx.lineCap = 'round';
   for (let i = 1; i < n; i += 1) {
     const a = i / n;
-    ctx.strokeStyle = 'rgba(255,180,90,' + a * 0.7 + ')';
-    ctx.lineWidth = 1 + a * 3;
+    ctx.strokeStyle = 'rgba(255,180,90,' + a * 0.8 + ')';
+    ctx.lineWidth = 2 + a * 5;
     ctx.beginPath();
     ctx.moveTo(sx(cam, t[i * 2 - 2]), sy(cam, t[i * 2 - 1]));
     ctx.lineTo(sx(cam, t[i * 2]), sy(cam, t[i * 2 + 1]));
@@ -292,13 +296,16 @@ function drawPopups(ctx, game, cam) {
   for (let i = game.popups.length - 1; i >= 0; i -= 1) {
     const pop = game.popups[i];
     const a = Math.max(0, 1 - pop.age / 4);
-    const x = sx(cam, pop.x);
+    font(ctx, 19);
+    const half = ctx.measureText(pop.text).width / 2 + 6;
+    // Keep each popup inside the open middle of the stage, between the panels.
+    const x = Math.max(320 + half, Math.min(956 - half, sx(cam, pop.x)));
     let y = sy(cam, pop.y) - pop.age * 10;
     // Newest label keeps its place; older ones step up so none overlap.
-    for (const q of placed) if (Math.abs(q.x - x) < 320 && Math.abs(q.y - y) < 22) y = q.y - 24;
+    for (const q of placed) if (Math.abs(q.x - x) < 360 && Math.abs(q.y - y) < 28) y = q.y - 30;
     placed.push({ x, y });
     ctx.globalAlpha = Math.min(1, a * 1.6);
-    label(ctx, pop.text, x, y, pop.color, 14, 'center');
+    label(ctx, pop.text, x, y, pop.color, 19, 'center');
   }
   ctx.globalAlpha = 1;
 }

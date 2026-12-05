@@ -86,16 +86,18 @@ function shotFlight() {
   const q = railPosition(giant, game.t, { x: 0, y: 0 });
   cam.zoom = SHOT1_ZOOM;
   cam.targetZoom = SHOT1_ZOOM;
-  // Frame the giant, the ship leaving it and the star behind them.
-  cam.x = q.x * SHOT1_PULL + (ship.x - q.x) * 0.5;
-  cam.y = q.y * SHOT1_PULL + (ship.y - q.y) * 0.5;
+  // Frame the giant left of centre, so the ship leaving it, its trail and
+  // the path ahead all sit in the open middle of the stage, clear of panels.
+  cam.x = q.x + SHOT1_GIANT_DX / SHOT1_ZOOM;
+  cam.y = q.y + SHOT1_GIANT_DY / SHOT1_ZOOM;
   return { game, cam, clock: frames * DT };
 }
 
 const SHOT1_FRAMES = 292;
 const SHOT1_SCAN = 236;
-const SHOT1_ZOOM = 0.62;
-const SHOT1_PULL = 0.62;
+const SHOT1_ZOOM = 1.1;
+const SHOT1_GIANT_DX = 120;
+const SHOT1_GIANT_DY = 30;
 
 /** Shot 2 — on Glasswater: the rover has just surveyed the relic, card up. */
 function shotSurface() {

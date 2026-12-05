@@ -61,20 +61,21 @@ export function panel(ctx, x, y, w, h, edge = COLORS.panelEdge, fill = COLORS.pa
 }
 
 /** A horizontal gauge: label, bar and value. */
-export function gauge(ctx, x, y, w, frac, color, name, value) {
-  text(ctx, name, x, y, COLORS.dim, 12);
+export function gauge(ctx, x, y, w, frac, color, name, value, size = 12) {
+  text(ctx, name, x, y, COLORS.dim, size);
   const bx = x;
-  const by = y + 11;
-  roundRect(ctx, bx, by, w, 9, 4);
+  const by = y + size - 1;
+  const bh = Math.round(size * 0.75);
+  roundRect(ctx, bx, by, w, bh, 4);
   ctx.fillStyle = 'rgba(255,255,255,0.08)';
   ctx.fill();
   const f = Math.max(0, Math.min(1, frac));
   if (f > 0) {
-    roundRect(ctx, bx, by, Math.max(9, w * f), 9, 4);
+    roundRect(ctx, bx, by, Math.max(bh, w * f), bh, 4);
     ctx.fillStyle = color;
     ctx.fill();
   }
-  text(ctx, value, x + w, y, COLORS.text, 13, 'right');
+  text(ctx, value, x + w, y, COLORS.text, size + 1, 'right');
 }
 
 /** Wrap text into lines no wider than `width`; returns the lines. */

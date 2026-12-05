@@ -14,9 +14,9 @@ export function drawChart(ctx, game, clock) {
   drawBackdrop(ctx, 0, 0, 'white');
   const m = game.map;
   const target = m.options[m.cursor];
-  label(ctx, 'GALAXY CHART', 40, 40, COLORS.amber, 26);
-  label(ctx, m.armed ? 'LANE DRIVE ARMED — PICK A LANE, ENTER TO JUMP' : 'VIEW ONLY — FLY PAST THE OUTER ORBIT TO ARM THE LANE DRIVE', 40, 72, m.armed ? COLORS.lime : COLORS.amber, 15);
-  label(ctx, 'DEEPER TIERS PAY MORE FOR EVERY FIND', 40, 98, COLORS.dim, 13);
+  label(ctx, 'GALAXY CHART', 40, 42, COLORS.amber, 34);
+  label(ctx, m.armed ? 'LANE DRIVE ARMED — PICK A LANE, ENTER TO JUMP' : 'VIEW ONLY — FLY PAST THE OUTER ORBIT TO ARM THE LANE DRIVE', 40, 80, m.armed ? COLORS.lime : COLORS.amber, 17);
+  label(ctx, 'DEEPER TIERS PAY MORE FOR EVERY FIND', 40, 106, COLORS.dim, 15);
 
   for (const [a, b] of LANES) {
     const pa = chartPoint(systemById(a));
@@ -41,7 +41,7 @@ export function drawChart(ctx, game, clock) {
       const to = a === game.sysId ? pb : pa;
       const mx = from.x + (to.x - from.x) * 0.58 + nx * 40 * side;
       const my = from.y + (to.y - from.y) * 0.58 + ny * 40 * side;
-      label(ctx, cost.fuel + ' FUEL · ' + cost.oxygen + '% O2', mx, my, COLORS.amber, 14, 'center');
+      label(ctx, cost.fuel + ' FUEL · ' + cost.oxygen + '% O2', mx, my, COLORS.amber, 18, 'center');
     }
   }
   ctx.setLineDash([]);
@@ -67,10 +67,10 @@ export function drawChart(ctx, game, clock) {
       ctx.arc(pt.x, pt.y, r + 9 + Math.sin(clock * 4) * 2, 0, Math.PI * 2);
       ctx.stroke();
     }
-    label(ctx, def.name, pt.x, pt.y + r + 16, def.id === target ? COLORS.amber : COLORS.text, 14, 'center');
-    label(ctx, 'TIER ' + def.tier + (out.visited ? ' · ' + out.open + ' OPEN' : ' · UNVISITED'), pt.x, pt.y + r + 34, COLORS.dim, 11, 'center');
-    if (out.leads > 0) label(ctx, 'RELIC LEAD', pt.x, pt.y - r - 14, COLORS.flame, 12, 'center');
-    if (def.id === game.sysId) shipGlyph(ctx, pt.x - r - 16, pt.y, 0, 10, '#ffffff');
+    label(ctx, def.name, pt.x, pt.y + r + 18, def.id === target ? COLORS.amber : COLORS.text, 18, 'center');
+    label(ctx, 'TIER ' + def.tier + (out.visited ? ' · ' + out.open + ' OPEN' : ' · UNVISITED'), pt.x, pt.y + r + 40, COLORS.dim, 14, 'center');
+    if (out.leads > 0) label(ctx, 'RELIC LEAD', pt.x, pt.y - r - 16, COLORS.flame, 16, 'center');
+    if (def.id === game.sysId) shipGlyph(ctx, pt.x - r - 18, pt.y, 0, 14, '#ffffff');
   }
   drawLanePanel(ctx, game, target);
 }

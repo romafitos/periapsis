@@ -85,23 +85,23 @@ export function drawResults(ctx, game, clock) {
     else if (e.state === 'lost') lost += e.value;
   }
   text(ctx, 'FILED ' + filed + '   ·   LOST ' + lost, x + 680, y + 24, COLORS.dim, 13, 'right');
-  const rows = Math.min(12, game.log.length);
+  const rows = Math.min(10, game.log.length);
   for (let i = 0; i < rows; i += 1) {
     const e = game.log[i];
-    const ry = y + 58 + i * 27;
+    const ry = y + 62 + i * 32;
     const kind = SITE_KINDS[e.kind] || ANOMALY_KINDS[e.kind];
     ctx.fillStyle = kind ? kind.color : COLORS.text;
     ctx.beginPath();
-    ctx.arc(x + 28, ry, 6, 0, Math.PI * 2);
+    ctx.arc(x + 28, ry, 7, 0, Math.PI * 2);
     ctx.fill();
-    font(ctx, 14);
-    text(ctx, fit(ctx, e.title, 330), x + 44, ry, e.state === 'lost' ? COLORS.dim : COLORS.text, 14);
-    text(ctx, e.sys.toUpperCase(), x + 420, ry, COLORS.dim, 12);
-    text(ctx, '+' + e.value + (e.mult > 1 ? ' (x' + e.mult + ')' : ''), x + 590, ry, COLORS.amber, 14, 'right');
+    font(ctx, 17);
+    text(ctx, fit(ctx, e.title, 340), x + 46, ry, e.state === 'lost' ? COLORS.dim : COLORS.text, 17);
+    text(ctx, e.sys.toUpperCase(), x + 410, ry, COLORS.dim, 14);
+    text(ctx, '+' + e.value + (e.mult > 1 ? ' x' + e.mult : ''), x + 596, ry, COLORS.amber, 17, 'right');
     const tag = e.state === 'filed' ? ['FILED', COLORS.lime] : e.state === 'lost' ? ['LOST', COLORS.coral] : ['KEPT', COLORS.cyan];
-    text(ctx, tag[0], x + 680, ry, tag[1], 13, 'right');
+    text(ctx, tag[0], x + 680, ry, tag[1], 16, 'right');
   }
-  if (game.log.length > rows) text(ctx, '… and ' + (game.log.length - rows) + ' more', x + 44, y + 58 + rows * 27, COLORS.dim, 12, 'left', 'normal');
+  if (game.log.length > rows) text(ctx, '… and ' + (game.log.length - rows) + ' more', x + 46, y + 62 + rows * 32, COLORS.dim, 14, 'left', 'normal');
 
   const s = game.stats;
   const stats = [
@@ -117,11 +117,11 @@ export function drawResults(ctx, game, clock) {
     ['RELICS FILED', game.relicsBanked.length + ' / 12'],
   ];
   panel(ctx, 800, y, 420, 400);
-  text(ctx, 'RUN', 820, y + 24, COLORS.text, 16);
+  text(ctx, 'RUN', 820, y + 24, COLORS.text, 18);
   for (let i = 0; i < stats.length; i += 1) {
     const ry = y + 60 + i * 33;
-    text(ctx, stats[i][0], 820, ry, COLORS.dim, 13);
-    text(ctx, stats[i][1], 1200, ry, COLORS.text, 15, 'right');
+    text(ctx, stats[i][0], 820, ry, COLORS.dim, 15);
+    text(ctx, stats[i][1], 1200, ry, COLORS.text, 18, 'right');
   }
   label(ctx, 'R  NEW RUN', VIEW.width / 2, 640, COLORS.lime, 22, 'center');
 }

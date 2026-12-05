@@ -47,7 +47,7 @@ export function drawSurface(ctx, game, clock) {
   for (const spot of s.sites) drawSite(ctx, s, spot, cam, clock);
   drawRover(ctx, s.rover, cam, clock);
   if (s.card) drawCard(ctx, s.card, s.rover.y);
-  label(ctx, s.body.name + ' — ' + kind.toUpperCase() + ' WORLD · LANDED CHAIN x' + s.mult, VIEW.width / 2, VIEW.height - 52, COLORS.text, 15, 'center');
+  label(ctx, s.body.name + ' — ' + kind.toUpperCase() + ' WORLD · LANDED CHAIN x' + s.mult, VIEW.width / 2, VIEW.height - 54, COLORS.text, 18, 'center');
   const dist = Math.round(Math.abs(s.rover.x - s.terrain.lander) / 10);
   label(ctx, 'A/D DRIVE · HOLD E AT A SITE TO SURVEY · L AT THE LANDER TO LIFT OFF (' + dist + ' m BACK)', VIEW.width / 2, VIEW.height - 24, COLORS.dim, 12, 'center');
 }
@@ -232,6 +232,7 @@ function drawRover(ctx, rover, cam, clock) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rover.tilt);
+  ctx.scale(ROVER_SCALE, ROVER_SCALE);
   const beam = ctx.createLinearGradient(24, -6, 160, 0);
   beam.addColorStop(0, 'rgba(255,250,210,0.35)');
   beam.addColorStop(1, 'rgba(255,250,210,0)');
@@ -276,19 +277,22 @@ function drawRover(ctx, rover, cam, clock) {
 /** The discovery card: what was found and how its value was made.
  * It sits in whichever half of the screen the rover is not in. */
 function drawCard(ctx, card, roverY) {
-  const w = 560;
-  const h = 150;
+  const w = 640;
+  const h = 172;
   const x = VIEW.width / 2 - w / 2;
-  const y = roverY > 380 ? 96 : 452;
+  const y = roverY > 380 ? 96 : 440;
   ctx.globalAlpha = Math.min(1, card.time / 0.4);
   panel(ctx, x, y, w, h, card.color, 'rgba(8,12,28,0.94)');
-  text(ctx, card.label, x + 22, y + 26, card.color, 15);
-  text(ctx, card.title, x + 22, y + 58, COLORS.text, card.relic ? 26 : 22);
-  font(ctx, 14, 'normal');
-  const lines = wrap(ctx, card.line, w - 44);
-  text(ctx, lines[0] || '', x + 22, y + 88, COLORS.dim, 14, 'left', 'normal');
-  text(ctx, card.base + ' BASE  x  TIER ' + card.tier + '  x  CHAIN x' + card.mult + '  =  +' + card.value + ' DATA (CARRIED)', x + 22, y + 122, COLORS.amber, 15);
+  text(ctx, card.label, x + 24, y + 28, card.color, 18);
+  text(ctx, card.title, x + 24, y + 64, COLORS.text, card.relic ? 32 : 26);
+  font(ctx, 16, 'normal');
+  const lines = wrap(ctx, card.line, w - 48);
+  text(ctx, lines[0] || '', x + 24, y + 100, COLORS.dim, 16, 'left', 'normal');
+  text(ctx, card.base + ' x T' + card.tier + ' x CHAIN x' + card.mult + ' = +' + card.value + ' DATA (CARRIED)', x + 24, y + 140, COLORS.amber, 19);
   ctx.globalAlpha = 1;
 }
+
+/** The rover is drawn larger than life so it reads as a vehicle at a glance. */
+const ROVER_SCALE = 1.5;
 
 export { SURFACE };

@@ -29,6 +29,14 @@ export function sy(cam, y) {
   return VIEW.height / 2 + (y - cam.y) * cam.zoom;
 }
 
+/** Is a stage point clear of the flight HUD's side panels? Labels under a
+ * panel are skipped so no half-hidden text peeks out from behind one. */
+export function clearOfHud(px, py) {
+  if (px < 312 && py > 76 && py < 562) return false;
+  if (px > 960 && py > 76 && py < 642) return false;
+  return true;
+}
+
 /** Is a circle (system units) at least partly on screen? */
 export function onScreen(cam, x, y, r) {
   const px = sx(cam, x);
