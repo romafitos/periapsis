@@ -39,8 +39,8 @@ export function drawChart(ctx, game, clock) {
       const side = ny > 0 ? 1 : -1;
       const from = a === game.sysId ? pa : pb;
       const to = a === game.sysId ? pb : pa;
-      const mx = from.x + (to.x - from.x) * 0.58 + nx * 40 * side;
-      const my = from.y + (to.y - from.y) * 0.58 + ny * 40 * side;
+      const mx = from.x + (to.x - from.x) * 0.62 + nx * 58 * side;
+      const my = from.y + (to.y - from.y) * 0.62 + ny * 58 * side;
       label(ctx, cost.fuel + ' FUEL · ' + cost.oxygen + '% O2', mx, my, COLORS.amber, 18, 'center');
     }
   }
@@ -108,5 +108,5 @@ function drawLanePanel(ctx, game, target) {
   const ok = game.map.armed && cost.fuel <= ship.fuel;
   panel(ctx, x + 22, y + 430, w - 44, 46, ok ? COLORS.lime : COLORS.coral, ok ? 'rgba(40,80,30,0.6)' : 'rgba(80,20,30,0.5)');
   text(ctx, ok ? 'ENTER  JUMP — PAID ON COMMIT' : (game.map.armed ? 'NOT ENOUGH FUEL' : 'NOT ARMED — ESC TO FLY OUT'), x + w / 2, y + 453, ok ? COLORS.lime : COLORS.coral, 14, 'center');
-  label(ctx, '←/→ CHOOSE LANE · ENTER JUMP · ESC BACK', VIEW.width / 2 - 200, VIEW.height - 24, COLORS.dim, 12, 'center');
+  label(ctx, '←/→ CHOOSE LANE · ENTER JUMP · ESC BACK', VIEW.width / 2 - 200, VIEW.height - 50, COLORS.dim, 12, 'center');
 }

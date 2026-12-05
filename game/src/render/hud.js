@@ -12,6 +12,9 @@ import { ringRadius } from '../scanner.js';
 import { label, text, panel, gauge, fit, font, roundRect } from './text.js';
 import { shipGlyph } from './ship.js';
 import { drawRouteCard } from './route_card.js';
+import { universeCounts } from '../universe.js';
+import { MODULES } from '../data/modules.js';
+import { ENDING_ORDER } from '../data/endings.js';
 
 const p = { x: 0, y: 0 };
 
@@ -24,7 +27,23 @@ export function drawFlightHud(ctx, game, clock) {
   drawLog(ctx, game, 966, 84, 298, 336);
   drawMinimap(ctx, game, 966, 430, 298, 206);
   drawPrompt(ctx, game);
+  drawScaleBar(ctx, game);
   drawToast(ctx, game);
+}
+
+let scale = '';
+
+/** The size of the whole run, counted from the live data, along the bottom. */
+export function drawScaleBar(ctx, game) {
+  if (!scale) {
+    const c = universeCounts(game.universe);
+    scale = [c.systems + ' SYSTEMS', c.worlds + ' WORLDS', c.sites + ' SURVEY SITES', c.relics + ' RELICS', c.anomalies + ' ANOMALIES', MODULES.length + ' MODULES', ENDING_ORDER.length + ' ENDINGS'].join('  ·  ');
+  }
+  ctx.fillStyle = 'rgba(6,10,24,0.88)';
+  ctx.fillRect(0, VIEW.height - 34, VIEW.width, 34);
+  ctx.fillStyle = COLORS.amber;
+  ctx.fillRect(0, VIEW.height - 34, VIEW.width, 2);
+  label(ctx, scale, VIEW.width / 2, VIEW.height - 15, COLORS.amber, 19, 'center');
 }
 
 /** System name and tier, top left. */
@@ -86,8 +105,9 @@ export function drawLog(ctx, game, x, y, w, h) {
   panel(ctx, x, y, w, h);
   const c = logCounts(game);
   text(ctx, 'DISCOVERY LOG', x + 14, y + 22, COLORS.text, 19);
-  text(ctx, c.carried + ' CARRIED · ' + c.filed + ' FILED' + (c.lost ? ' · ' + c.lost + ' LOST' : ''), x + 14, y + 46, COLORS.dim, 13);
-  const rows = Math.floor((h - 64) / 31);
+  text(ctx, 'WHAT EACH FIND CHANGED', x + 14, y + 46, COLORS.cyan, 13);
+  text(ctx, c.carried + ' AT RISK', x + w - 12, y + 46, COLORS.amber, 12, 'right');
+  const rows = Math.floor((h - 60) / 40);
   if (game.log.length === 0) {
     text(ctx, 'Nothing yet. Scan (S), land (L),', x + 14, y + 72, COLORS.dim, 12, 'left', 'normal');
     text(ctx, 'fly through what the scan finds.', x + 14, y + 90, COLORS.dim, 12, 'left', 'normal');
@@ -95,7 +115,7 @@ export function drawLog(ctx, game, x, y, w, h) {
   }
   for (let i = 0; i < Math.min(rows, game.log.length); i += 1) {
     const e = game.log[i];
-    const ry = y + 76 + i * 31;
+    const ry = y + 74 + i * 40;
     const kind = SITE_KINDS[e.kind] || ANOMALY_KINDS[e.kind];
     ctx.beginPath();
     ctx.arc(x + 20, ry, 6, 0, Math.PI * 2);
@@ -106,6 +126,10 @@ export function drawLog(ctx, game, x, y, w, h) {
     text(ctx, title, x + 34, ry - 1, e.state === 'lost' ? COLORS.dim : COLORS.text, 15);
     const tag = e.state === 'carried' ? COLORS.amber : e.state === 'filed' ? COLORS.lime : COLORS.coral;
     text(ctx, '+' + e.value + (e.mult > 1 ? ' x' + e.mult : ''), x + w - 12, ry - 1, tag, 15, 'right');
+    if (e.effect) {
+      font(ctx, 12);
+      text(ctx, '→ ' + fit(ctx, e.effect, w - 52), x + 34, ry + 16, e.state === 'lost' ? COLORS.dim : COLORS.cyan, 12);
+    }
   }
 }
 
@@ -170,10 +194,10 @@ function drawPrompt(ctx, game) {
   if (game.prompt) {
     font(ctx, 17);
     const w = ctx.measureText(game.prompt).width + 40;
-    panel(ctx, VIEW.width / 2 - w / 2, VIEW.height - 84, w, 36, COLORS.cyan);
-    text(ctx, game.prompt, VIEW.width / 2, VIEW.height - 66, COLORS.cyan, 17, 'center');
+    panel(ctx, VIEW.width / 2 - w / 2, VIEW.height - 116, w, 36, COLORS.cyan);
+    text(ctx, game.prompt, VIEW.width / 2, VIEW.height - 98, COLORS.cyan, 17, 'center');
   }
-  label(ctx, 'W BURN · A/D TURN · B RETRO · S SCAN · L LAND · F DOCK · J CHART · H HELP', 636, VIEW.height - 20, COLORS.dim, 14, 'center');
+  label(ctx, 'W BURN · A/D TURN · B RETRO · S SCAN · L LAND · F DOCK · J CHART · H HELP', 636, VIEW.height - 52, COLORS.dim, 14, 'center');
 }
 
 /** The current toast, fading at the end. */

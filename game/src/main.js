@@ -12,7 +12,7 @@ import { updateRelay } from './economy.js';
 import { updateMap } from './jump.js';
 import { makeCamera, followShip } from './render/camera.js';
 import { drawSpace } from './render/space_view.js';
-import { drawFlightHud, drawTopBar, drawLog, drawToast, drawGauges } from './render/hud.js';
+import { drawFlightHud, drawTopBar, drawLog, drawToast, drawGauges, drawScaleBar } from './render/hud.js';
 import { drawSurface } from './render/surface_view.js';
 import { drawChart } from './render/chart_view.js';
 import { drawRelay } from './render/relay_view.js';
@@ -54,6 +54,7 @@ export function render(game, cam, clock, showHelp = false) {
   } else if (game.mode === MODE.MAP) drawChart(ctx, game, clock);
   else if (game.mode === MODE.RELAY) drawRelay(ctx, game, clock);
   else if (game.mode === MODE.OVER) drawResults(ctx, game, clock);
+  if (game.mode !== MODE.TITLE && game.mode !== MODE.FLIGHT) drawScaleBar(ctx, game);
   if (showHelp) drawHelp(ctx);
 }
 

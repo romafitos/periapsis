@@ -48,6 +48,6 @@ export function drawRelay(ctx, game, clock) {
     const ok = canRetire(game);
     label(ctx, ok ? 'H  RETIRE HOMEWARD — YOU HAVE FILED ENOUGH' : 'HOMEWARD ENDING: FILE ' + BANK.homeTarget + ' DATA, THEN RETIRE HERE (' + game.bankTotal + ' / ' + BANK.homeTarget + ')', 40, 640, ok ? COLORS.lime : COLORS.dim, 15);
   }
-  label(ctx, '↑/↓ CHOOSE · ENTER BUY · 1-6 MODULES · E RESUPPLY · ESC UNDOCK — OXYGEN IS PAUSED WHILE DOCKED', VIEW.width / 2, VIEW.height - 22, COLORS.dim, 12, 'center');
+  label(ctx, '↑/↓ CHOOSE · ENTER BUY · 1-6 MODULES · E RESUPPLY · ESC UNDOCK — OXYGEN IS PAUSED WHILE DOCKED', VIEW.width / 2, VIEW.height - 50, COLORS.dim, 12, 'center');
   drawToast(ctx, game);
 }

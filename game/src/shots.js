@@ -14,7 +14,6 @@ import { startScan } from './scanner.js';
 import { openMap } from './jump.js';
 import { endRun, addLead } from './rules.js';
 import { makeCamera } from './render/camera.js';
-import { relicFor } from './data/sites.js';
 
 const DT = 1 / 60;
 
@@ -158,7 +157,6 @@ function shotResults() {
   Object.assign(game.stats, { jumps: 4, passes: 17, scans: 23, landings: 7, bestChain: 4, burnSeconds: 41.6, deltaVFree: 612, systems: 4 });
   game.runTime = 1312;
   game.oxygen = 22;
-  void relicFor;
   endRun(game, 'wreck', { cause: 'in an ion storm' });
   return { game, cam: makeCamera(), clock: 2 };
 }

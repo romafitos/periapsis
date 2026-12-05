@@ -209,21 +209,12 @@ function updateAnomalies(game, sys, dt) {
       a.logged = true;
       const mult = chainMultiplier(game);
       const e = addEntry(game, { kind: a.kind, title: k.label + ' FLYBY', sub: sys.def.name, sys: sys.def.id, base: CHAIN.flybyValue * k.value, tier: sys.def.tier, mult });
-      if (a.kind === 'comet') ship.fuel = Math.min(ship.fuelMax, ship.fuel + 20);
-      if (a.kind === 'derelict') ship.fuel = Math.min(ship.fuelMax, ship.fuel + 14);
-      if (a.kind === 'echo') game.oxygen = Math.min(OXYGEN.max, game.oxygen + 6);
-      popup(game, a.x, a.y, '+' + e.value + ' DATA  (x' + mult + ')' + flybyBonus(a.kind), k.color);
+      popup(game, a.x, a.y, '+' + e.value + ' DATA (x' + mult + ') · ' + e.effect, k.color);
       playFind(false);
     }
   }
 }
 
-function flybyBonus(kind) {
-  if (kind === 'comet') return '  +20 FUEL';
-  if (kind === 'derelict') return '  +14 FUEL SALVAGED';
-  if (kind === 'echo') return '  +6% O2';
-  return '';
-}
 
 /** Ninth Ember's flares scorch the inner orbit unless shielded. */
 function updateFlare(game, sys, dt) {

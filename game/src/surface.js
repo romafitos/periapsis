@@ -11,7 +11,7 @@ import { currentSystem, hasModule, toast, MODE } from './state.js';
 import { chainMultiplier } from './slingshot.js';
 import { addEntry } from './logbook.js';
 import { playLand, playFind, setEngine } from './audio.js';
-import { addLead, endRun } from './rules.js';
+import { endRun } from './rules.js';
 
 /** Set down on a world and switch to the surface. */
 export function beginLanding(game, body) {
@@ -112,9 +112,8 @@ function completeSurvey(game, sys, spot) {
     mult: s.mult,
     relic: !!relic,
   });
-  s.card = { title: entry.title, label: relic ? 'RELIC FOUND' : kind.label + ' SURVEYED', line: entry.sub, value: entry.value, mult: s.mult, tier: sys.def.tier, base: kind.base, color: kind.color, time: 3.6, relic: !!relic };
+  s.card = { title: entry.title, label: relic ? 'RELIC FOUND' : kind.label + ' SURVEYED', line: entry.sub, value: entry.value, mult: s.mult, tier: sys.def.tier, base: kind.base, color: kind.color, time: 3.6, relic: !!relic, effect: entry.effect };
   playFind(!!relic);
-  if (spot.site.kind === 'signal') addLead(game);
 }
 
 /** Back to orbit, two radii up, moving with the world. */

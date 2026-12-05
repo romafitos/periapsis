@@ -1,8 +1,7 @@
 // render/planets.js — paints a world so it reads as a place at a glance:
 // gas giants get wavy bands and a storm, oceans get continents and cloud,
 // lava gets glowing cracks, crystal gets facets, rock and ash get craters.
-// The surface is painted once into a cached texture; light and shadow are
-// added every frame from the direction of the star.
+// Painted once into a cached texture; light is added every frame.
 
 import { hashString, makeRng, range } from '../rng.js';
 

@@ -8,9 +8,9 @@ import { currentSystem, arriveAt, hasModule, toast, MODE } from './state.js';
 import { playJump, setEngine } from './audio.js';
 import { endRun } from './rules.js';
 
-/** Price of the lane from here to `to`: { fuel, oxygen, length }. */
-export function laneCost(game, to) {
-  const length = laneLength(game.sysId, to);
+/** Price of the lane from `from` (default: here) to `to`: { fuel, oxygen, length }. */
+export function laneCost(game, to, from = game.sysId) {
+  const length = laneLength(from, to);
   const k = hasModule(game, 'coil') ? JUMP.coilDiscount : 1;
   return {
     length,
@@ -33,6 +33,22 @@ export function systemOutlook(game, id) {
   }
   const leads = game.leads.filter((l) => l.sys === id).length;
   return { open, relics, leads, visited: sys.visited, tier: sys.def.tier };
+}
+
+/** Cheapest lane route from here to Hearth: { hops, fuel, oxygen } (Dijkstra on fuel). */
+export function wayHome(game) {
+  const best = { [game.sysId]: { hops: 0, fuel: 0, oxygen: 0 } };
+  const open = [game.sysId];
+  while (open.length) {
+    open.sort((a, b) => best[a].fuel - best[b].fuel);
+    const at = open.shift();
+    for (const n of neighbours(at)) {
+      const c = laneCost(game, n, at);
+      const r = { hops: best[at].hops + 1, fuel: best[at].fuel + c.fuel, oxygen: best[at].oxygen + c.oxygen };
+      if (!best[n] || r.fuel < best[n].fuel) { best[n] = r; open.push(n); }
+    }
+  }
+  return best.hearth;
 }
 
 /** Open the chart; `armed` says whether a jump can be made from here. */

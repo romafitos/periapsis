@@ -2,9 +2,11 @@
 // UNFILED (carried, at risk) until a relay files them into the bank. Losing
 // the ship loses every unfiled entry: that is the bet you make each landing.
 
+import { applyFind } from './find_effects.js';
+
 export const LOG_MAX = 80;
 
-/** Add a find to the log and to the carried data; returns the entry. */
+/** Add a find to the log and the carried data, apply what it changes. */
 export function addEntry(game, entry) {
   const value = Math.round(entry.base * entry.tier * entry.mult);
   const full = {
@@ -17,6 +19,7 @@ export function addEntry(game, entry) {
     state: 'carried',
     at: game.runTime,
     relic: !!entry.relic,
+    effect: applyFind(game, entry),
   };
   game.log.unshift(full);
   if (game.log.length > LOG_MAX) game.log.length = LOG_MAX;

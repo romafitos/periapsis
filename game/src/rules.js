@@ -38,17 +38,20 @@ export function checkRelicEnding(game) {
   if (game.relicsBanked.length >= RELICS.length) endRun(game, 'listener', {});
 }
 
-/** A signal site points at the nearest relic not yet found. */
-export function addLead(game) {
+/** Point at the first relic not yet found or led to; returns the lead. */
+export function addLead(game, skip) {
   for (const relic of RELICS) {
+    if (relic.name === skip) continue;
     if (game.relicsBanked.includes(relic.name) || game.relicsCarried.includes(relic.name)) continue;
     if (game.leads.some((l) => l.relic === relic.name)) continue;
     const world = WORLDS.find((w) => w.name === relic.world);
     const sys = systemById(world.sys);
-    game.leads.push({ relic: relic.name, world: world.name, sys: sys.id });
+    const lead = { relic: relic.name, world: world.name, sys: sys.id };
+    game.leads.push(lead);
     toast(game, 'SIGNAL DECODED — A RELIC LIES ON ' + world.name + ' IN ' + sys.name, '#9cff6b', 3.4);
-    return;
+    return lead;
   }
+  return null;
 }
 
 /** Score shown on the results screen: filed data plus relic bonus. */

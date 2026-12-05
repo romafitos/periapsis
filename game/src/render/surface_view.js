@@ -47,9 +47,9 @@ export function drawSurface(ctx, game, clock) {
   for (const spot of s.sites) drawSite(ctx, s, spot, cam, clock);
   drawRover(ctx, s.rover, cam, clock);
   if (s.card) drawCard(ctx, s.card, s.rover.y);
-  label(ctx, s.body.name + ' — ' + kind.toUpperCase() + ' WORLD · LANDED CHAIN x' + s.mult, VIEW.width / 2, VIEW.height - 54, COLORS.text, 18, 'center');
+  label(ctx, s.body.name + ' — ' + kind.toUpperCase() + ' WORLD · LANDED CHAIN x' + s.mult, VIEW.width / 2, VIEW.height - 80, COLORS.text, 18, 'center');
   const dist = Math.round(Math.abs(s.rover.x - s.terrain.lander) / 10);
-  label(ctx, 'A/D DRIVE · HOLD E AT A SITE TO SURVEY · L AT THE LANDER TO LIFT OFF (' + dist + ' m BACK)', VIEW.width / 2, VIEW.height - 24, COLORS.dim, 12, 'center');
+  label(ctx, 'A/D DRIVE · HOLD E AT A SITE TO SURVEY · L AT THE LANDER TO LIFT OFF (' + dist + ' m BACK)', VIEW.width / 2, VIEW.height - 50, COLORS.dim, 12, 'center');
 }
 
 function drawSkyStars(ctx, far, kind) {
@@ -278,9 +278,9 @@ function drawRover(ctx, rover, cam, clock) {
  * It sits in whichever half of the screen the rover is not in. */
 function drawCard(ctx, card, roverY) {
   const w = 640;
-  const h = 172;
+  const h = card.effect ? 206 : 172;
   const x = VIEW.width / 2 - w / 2;
-  const y = roverY > 380 ? 96 : 440;
+  const y = roverY > 380 ? 96 : 418;
   ctx.globalAlpha = Math.min(1, card.time / 0.4);
   panel(ctx, x, y, w, h, card.color, 'rgba(8,12,28,0.94)');
   text(ctx, card.label, x + 24, y + 28, card.color, 18);
@@ -289,6 +289,7 @@ function drawCard(ctx, card, roverY) {
   const lines = wrap(ctx, card.line, w - 48);
   text(ctx, lines[0] || '', x + 24, y + 100, COLORS.dim, 16, 'left', 'normal');
   text(ctx, card.base + ' x T' + card.tier + ' x CHAIN x' + card.mult + ' = +' + card.value + ' DATA (CARRIED)', x + 24, y + 140, COLORS.amber, 19);
+  if (card.effect) text(ctx, 'CHANGES YOUR NEXT MOVE: ' + card.effect, x + 24, y + 176, COLORS.lime, 18);
   ctx.globalAlpha = 1;
 }
 
