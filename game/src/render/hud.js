@@ -1,6 +1,4 @@
 // render/hud.js — instruments for flight and surface: the coast-chain badge
-// with the one rule, fuel / oxygen / hull gauges, carried vs filed data,
-// the discovery log, the system minimap, the context prompt and toasts.
 
 import { VIEW, COLORS, SHIP, OXYGEN } from '../config.js';
 import { SITE_KINDS } from '../data/sites.js';
@@ -12,16 +10,17 @@ import { ringRadius } from '../scanner.js';
 import { label, text, panel, gauge, fit, font, roundRect } from './text.js';
 import { shipGlyph } from './ship.js';
 import { drawRouteCard } from './route_card.js';
+import { drawForecast } from './forecast.js';
 import { universeCounts } from '../universe.js';
 import { MODULES } from '../data/modules.js';
 import { ENDING_ORDER } from '../data/endings.js';
 
 const p = { x: 0, y: 0 };
 
-/** Everything drawn over the flight view. */
 export function drawFlightHud(ctx, game, clock) {
   drawTopBar(ctx, game);
   drawChainBadge(ctx, game, clock);
+  drawForecast(ctx, game, clock);
   drawGauges(ctx, game);
   drawRouteCard(ctx, game, 16, 372, 290);
   drawLog(ctx, game, 966, 84, 298, 336);
@@ -33,7 +32,6 @@ export function drawFlightHud(ctx, game, clock) {
 
 let scale = '';
 
-/** The size of the whole run, counted from the live data, along the bottom. */
 export function drawScaleBar(ctx, game) {
   if (!scale) {
     const c = universeCounts(game.universe);
@@ -46,14 +44,12 @@ export function drawScaleBar(ctx, game) {
   label(ctx, scale, VIEW.width / 2, VIEW.height - 15, COLORS.amber, 19, 'center');
 }
 
-/** System name and tier, top left. */
 export function drawTopBar(ctx, game) {
   const sys = currentSystem(game);
   label(ctx, 'PERIAPSIS', 22, 30, COLORS.amber, 32);
   label(ctx, sys.def.name + ' · TIER ' + sys.def.tier + ' · FINDS PAY x' + sys.def.tier, 22, 62, COLORS.text, 17);
 }
 
-/** The rule and the multiplier it gives, big and central. */
 function drawChainBadge(ctx, game, clock) {
   const mult = 1 + game.chain;
   const cx = VIEW.width / 2;
@@ -71,7 +67,6 @@ function drawChainBadge(ctx, game, clock) {
   text(ctx, 'COAST AND GRAVITY PAYS.', cx + 10, 60, COLORS.amber, 19);
 }
 
-/** Fuel, oxygen, hull, speed and data, top left panel. */
 export function drawGauges(ctx, game) {
   const ship = game.ship;
   const x = 16;
@@ -97,10 +92,9 @@ export function drawGauges(ctx, game) {
   text(ctx, String(game.carryData), r, y + 190, COLORS.amber, 24, 'right');
   text(ctx, 'FILED IN BANK', x + 16, y + 222, COLORS.lime, 15);
   text(ctx, String(game.bankData), r, y + 222, COLORS.lime, 24, 'right');
-  text(ctx, 'RELICS ' + (game.relicsBanked.length + game.relicsCarried.length) + ' / 12', x + 16, y + 254, COLORS.flame, 15);
+  text(ctx, 'RELICS ' + (game.relicsBanked.length + game.relicsCarried.length) + ' / ' + universeCounts(game.universe).relics, x + 16, y + 254, COLORS.flame, 15);
 }
 
-/** The discovery log: newest first, each tagged carried, filed or lost. */
 export function drawLog(ctx, game, x, y, w, h) {
   panel(ctx, x, y, w, h);
   const c = logCounts(game);
@@ -133,7 +127,6 @@ export function drawLog(ctx, game, x, y, w, h) {
   }
 }
 
-/** The whole system at a glance, with the ship, orbits and scan ring. */
 function drawMinimap(ctx, game, x, y, w, h) {
   const sys = currentSystem(game);
   panel(ctx, x, y, w, h);
@@ -189,7 +182,6 @@ function drawMinimap(ctx, game, x, y, w, h) {
   shipGlyph(ctx, cx + game.ship.x * k, cy + game.ship.y * k, game.ship.angle, 7, '#ffffff');
 }
 
-/** The action the current position allows, plus control hints. */
 function drawPrompt(ctx, game) {
   if (game.prompt) {
     font(ctx, 17);
@@ -200,7 +192,6 @@ function drawPrompt(ctx, game) {
   label(ctx, 'W BURN · A/D TURN · B RETRO · S SCAN · L LAND · F DOCK · J CHART · H HELP', 636, VIEW.height - 52, COLORS.dim, 14, 'center');
 }
 
-/** The current toast, fading at the end. */
 export function drawToast(ctx, game) {
   const t = game.toast;
   if (!t) return;

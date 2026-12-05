@@ -1,10 +1,9 @@
 // render/screens.js — the title card, the help overlay and the results
-// screen. The results screen names the ending and its cause in one line,
-// then shows what was filed, what was lost, and the run's numbers.
 
 import { VIEW, COLORS, BANK } from '../config.js';
 import { ENDINGS, endingText } from '../data/endings.js';
 import { SITE_KINDS } from '../data/sites.js';
+import { SYSTEMS } from '../data/systems.js';
 import { ANOMALY_KINDS } from '../data/anomalies.js';
 import { finalScore } from '../rules.js';
 import { drawBackdrop } from './backdrop.js';
@@ -14,7 +13,6 @@ import { label, text, panel, font, fit } from './text.js';
 
 const TITLE_GIANT = { name: 'OLD VESPER', kind: 'gas', sys: 'vesper', ring: true };
 
-/** Title card: the ship slinging past a ringed giant, the rule, the keys. */
 export function drawTitle(ctx, clock) {
   drawBackdrop(ctx, clock * 6, clock * 2, 'orange');
   paintWorld(ctx, TITLE_GIANT, 900, 400, 190, Math.PI * 1.15);
@@ -43,7 +41,6 @@ export function drawTitle(ctx, clock) {
   if (blink) label(ctx, 'PRESS ENTER TO LAUNCH FROM HEARTH', 84, 626, COLORS.lime, 20);
 }
 
-/** Help overlay (H in flight). */
 export function drawHelp(ctx) {
   ctx.fillStyle = 'rgba(4,7,18,0.82)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
@@ -65,7 +62,6 @@ export function drawHelp(ctx) {
   label(ctx, 'H TO CLOSE', 640, 585, COLORS.dim, 14, 'center');
 }
 
-/** Results: ending, cause, score, the log split into filed and lost, stats. */
 export function drawResults(ctx, game, clock) {
   const end = game.ending;
   const def = ENDINGS[end.id];
@@ -106,7 +102,7 @@ export function drawResults(ctx, game, clock) {
   const s = game.stats;
   const stats = [
     ['TIME FLOWN', fmtTime(end.time)],
-    ['SYSTEMS REACHED', s.systems + ' / 8'],
+    ['SYSTEMS REACHED', s.systems + ' / ' + SYSTEMS.length],
     ['LANE JUMPS', String(s.jumps)],
     ['PASSES (PERIAPSIS)', String(s.passes)],
     ['BEST CHAIN', 'x' + Math.max(1, s.bestChain)],

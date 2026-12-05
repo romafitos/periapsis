@@ -1,6 +1,4 @@
 // flight.js — one step of flying a system: turn, burn, fall, pass, scan,
-// fly through anomalies, take hazard damage, and offer the three actions a
-// position allows: L to land, F to dock at the relay, J to take a lane.
 
 import { SHIP, OXYGEN, JUMP, BANK, CHAIN } from './config.js';
 import { ANOMALY_KINDS } from './data/anomalies.js';
@@ -21,12 +19,10 @@ const pos = { x: 0, y: 0 };
 const vel = { x: 0, y: 0 };
 const velOf = (b, t) => railVelocity(b, t, { x: 0, y: 0 });
 
-/** Oxygen drain per second in flight with the current modules. */
 export function flightDrain(game) {
   return OXYGEN.flightDrain * (hasModule(game, 'lung') ? 0.7 : 1);
 }
 
-/** What L would land on right now: { body, speed } or null. */
 export function landingTarget(game, sys) {
   const ship = game.ship;
   for (const b of sys.bodies) {
@@ -40,7 +36,6 @@ export function landingTarget(game, sys) {
   return null;
 }
 
-/** Distance and relative speed to the relay. */
 export function relayGap(game, sys) {
   railPosition(sys.relay, game.t, pos);
   railVelocity(sys.relay, game.t, vel);
@@ -52,19 +47,16 @@ export function relayGap(game, sys) {
   };
 }
 
-/** Is the lane drive armed (ship far enough from the star)? */
 export function laneArmed(game, sys) {
   return Math.hypot(game.ship.x, game.ship.y) > sys.outer * JUMP.edgeFactor;
 }
 
-/** One fixed step of flight. */
 export function updateFlight(game, input, dt) {
   const sys = currentSystem(game);
   const ship = game.ship;
   game.t += dt;
   game.runTime += dt;
 
-  // Turn and burn.
   ship.turning = (input.right ? 1 : 0) - (input.left ? 1 : 0);
   ship.angle += ship.turning * SHIP.turn * dt;
   let ax = 0;
@@ -88,7 +80,6 @@ export function updateFlight(game, input, dt) {
   if (ship.trail.length > SHIP.trailLength * 2) ship.trail.splice(0, 2);
   if (ship.hitFlash > 0) ship.hitFlash -= dt;
 
-  // Impacts.
   const hit = collide(sys, game.t, ship, velOf);
   if (hit) {
     if (hit.star) {
@@ -107,7 +98,6 @@ export function updateFlight(game, input, dt) {
   updateFlare(game, sys, dt);
   if (game.mode !== MODE.FLIGHT) return;
 
-  // Oxygen is the clock.
   game.oxygen -= flightDrain(game) * dt;
   if (game.oxygen <= 15 && game.oxygen + flightDrain(game) * dt > 15) {
     toast(game, 'OXYGEN 15% — FIND A RELAY', '#ff5f6d');
@@ -119,7 +109,6 @@ export function updateFlight(game, input, dt) {
     return;
   }
 
-  // Context actions.
   const land = landingTarget(game, sys);
   const relay = relayGap(game, sys);
   game.prompt = '';
@@ -156,7 +145,6 @@ function tryLand(game, land) {
   beginLanding(game, b);
 }
 
-/** Bounce off a world; crack the hull when the hit is hard. */
 function handleImpact(game, hit) {
   const ship = game.ship;
   const b = hit.body;
@@ -174,7 +162,6 @@ function handleImpact(game, hit) {
   }
 }
 
-/** Take one point of hull damage; the run ends at zero. */
 export function damage(game, cause) {
   const ship = game.ship;
   if (ship.hitFlash > 0) return;
@@ -190,7 +177,6 @@ export function damage(game, cause) {
   if (ship.hull <= 0) endRun(game, 'wreck', { cause });
 }
 
-/** Fly through revealed anomalies to log them; storms bite while inside. */
 function updateAnomalies(game, sys, dt) {
   const ship = game.ship;
   for (const a of sys.anomalies) {
@@ -216,7 +202,6 @@ function updateAnomalies(game, sys, dt) {
 }
 
 
-/** Ninth Ember's flares scorch the inner orbit unless shielded. */
 function updateFlare(game, sys, dt) {
   if (sys.def.id !== 'ember' || hasModule(game, 'shield')) return;
   const d = Math.hypot(game.ship.x, game.ship.y);

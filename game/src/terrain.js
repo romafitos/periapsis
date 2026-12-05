@@ -1,13 +1,10 @@
 // terrain.js — a world's surface as a heightline plus props. Every world
-// seeds its own ground from its name, and its kind sets the shape: jagged
-// crystal, rolling jungle, flat ash, cracked lava, smooth ice, sea shelves.
 
 import { SURFACE } from './config.js';
 import { hashString, makeRng, fbm1, range } from './rng.js';
 
 const CELL = 8;
 
-/** Shape parameters per world kind: roughness, height, ridge sharpness. */
 const SHAPES = {
   rock: { amp: 150, freq: 0.0024, sharp: 0.3, base: 470 },
   ice: { amp: 110, freq: 0.0016, sharp: 0.1, base: 490 },
@@ -18,7 +15,6 @@ const SHAPES = {
   ash: { amp: 80, freq: 0.0014, sharp: 0.15, base: 500 },
 };
 
-/** Build the surface of a world: heights, site spots, props and sky seeds. */
 export function makeTerrain(world) {
   const seed = hashString(world.name);
   const shape = SHAPES[world.kind] || SHAPES.rock;
@@ -30,7 +26,6 @@ export function makeTerrain(world) {
     if (shape.sharp > 0) v = v * (1 - shape.sharp) + Math.sign(v) * Math.abs(v) ** 0.6 * shape.sharp;
     heights[i] = shape.base - v * shape.amp * 2;
   }
-  // Flatten pads for the lander and the two sites so they read as places.
   const rng = makeRng(seed ^ 0x9e3779b9);
   const lander = 320;
   const spots = [Math.round(range(rng, 1050, 1500)), Math.round(range(rng, 2500, 3200))];
@@ -56,7 +51,6 @@ function flatten(heights, x, half) {
   }
 }
 
-/** Ground height at x (linear between cells). */
 export function groundAt(terrain, x) {
   const f = Math.max(0, Math.min(terrain.heights.length - 2, x / CELL));
   const i = Math.floor(f);
@@ -64,7 +58,6 @@ export function groundAt(terrain, x) {
   return terrain.heights[i] * (1 - t) + terrain.heights[i + 1] * t;
 }
 
-/** Slope angle of the ground at x, for tilting the rover. */
 export function slopeAt(terrain, x) {
   return Math.atan2(groundAt(terrain, x + 12) - groundAt(terrain, x - 12), 24);
 }

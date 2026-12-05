@@ -1,6 +1,4 @@
 // rules.js — how a run ends and what a signal site tells you. Endings are
-// checked where they happen (oxygen, hull, docking); this file writes the
-// record the results screen reads, and marks every unfiled find as lost.
 
 import { ENDINGS } from './data/endings.js';
 import { RELICS } from './data/sites.js';
@@ -10,7 +8,6 @@ import { currentSystem, toast, MODE } from './state.js';
 import { loseCarried } from './logbook.js';
 import { setEngine } from './audio.js';
 
-/** Finish the run with one of the 4 endings. */
 export function endRun(game, id, extra) {
   if (game.mode === MODE.OVER) return;
   const sys = currentSystem(game);
@@ -33,12 +30,10 @@ export function endRun(game, id, extra) {
   setEngine(false);
 }
 
-/** DEEP LISTENER: all 12 relics filed. */
 export function checkRelicEnding(game) {
   if (game.relicsBanked.length >= RELICS.length) endRun(game, 'listener', {});
 }
 
-/** Point at the first relic not yet found or led to; returns the lead. */
 export function addLead(game, skip) {
   for (const relic of RELICS) {
     if (relic.name === skip) continue;
@@ -54,7 +49,6 @@ export function addLead(game, skip) {
   return null;
 }
 
-/** Score shown on the results screen: filed data plus relic bonus. */
 export function finalScore(game) {
   return game.bankTotal + game.relicsBanked.length * 100;
 }

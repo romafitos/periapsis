@@ -1,12 +1,9 @@
 // find_effects.js — what each find changes for the next move: ice and
-// salvage refill the tanks, a cave patches the hull, a spire charts the
-// worlds, a fossil bed the flybys, a signal points at an unfound relic.
 
 import { SHIP, OXYGEN } from './config.js';
 import { addLead } from './rules.js';
 import { RELICS } from './data/sites.js';
 
-/** Apply the side effect of a find of `kind`; return the line the log shows. */
 export function applyFind(game, entry) {
   const ship = game.ship;
   const sys = game.universe[entry.sys];

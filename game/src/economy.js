@@ -1,6 +1,4 @@
 // economy.js — the relay station. Docking files every carried find into the
-// bank (safe from now on), then the bank buys oxygen, fuel and the 6 ship
-// modules. At Hearth, a big enough bank lets you retire: HOMEWARD.
 
 import { OXYGEN, BANK } from './config.js';
 import { MODULES } from './data/modules.js';
@@ -11,14 +9,12 @@ import { endRun, checkRelicEnding } from './rules.js';
 
 export const FUEL_PRICE = 1;
 
-/** Price to top up oxygen and fuel right now. */
 export function resupplyCost(game) {
   const o2 = Math.ceil(OXYGEN.max - game.oxygen) * OXYGEN.refillCost;
   const fuel = Math.ceil(game.ship.fuelMax - game.ship.fuel) * FUEL_PRICE;
   return { o2, fuel, total: o2 + fuel };
 }
 
-/** Dock: file the log, stop the clock, open the menu. */
 export function openRelay(game) {
   const filed = fileAll(game);
   game.mode = MODE.RELAY;
@@ -31,12 +27,10 @@ export function openRelay(game) {
   checkRelicEnding(game);
 }
 
-/** Can the HOMEWARD ending be taken here? */
 export function canRetire(game) {
   return game.sysId === 'hearth' && game.bankTotal >= BANK.homeTarget;
 }
 
-/** Buy what can be afforded of oxygen first, then fuel. */
 export function resupply(game) {
   let spend = 0;
   while (game.oxygen < OXYGEN.max - 0.5 && game.bankData >= OXYGEN.refillCost) {
@@ -52,7 +46,6 @@ export function resupply(game) {
   toast(game, spend > 0 ? 'RESUPPLIED FOR ' + spend + ' DATA' : 'NOTHING TO BUY — OR NO DATA TO PAY', spend > 0 ? '#5fe3ff' : '#ffb347');
 }
 
-/** Buy module i (0-5) if affordable and not owned. */
 export function buyModule(game, i) {
   const m = MODULES[i];
   if (!m) return;
@@ -67,7 +60,6 @@ export function buyModule(game, i) {
   toast(game, m.name + ' FITTED — ' + m.line, '#ffd46b', 3.2);
 }
 
-/** One step of the relay menu. Oxygen does not drain while docked. */
 export function updateRelay(game, input) {
   const p = input.pressed;
   const menu = game.relayMenu;
@@ -88,7 +80,6 @@ export function updateRelay(game, input) {
   if (p.has('back') || p.has('dock')) undock(game);
 }
 
-/** Leave the relay in a parking orbit beside it. */
 export function undock(game) {
   parkAtRelay(game);
   game.mode = MODE.FLIGHT;

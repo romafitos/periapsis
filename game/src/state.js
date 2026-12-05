@@ -1,6 +1,4 @@
 // state.js — the whole run in one object, and the moves between modes.
-// Modes: title -> flight <-> surface, flight <-> relay, flight <-> map,
-// any -> over. Every system keeps its own clock so its worlds keep moving.
 
 import { SHIP, OXYGEN, SEED } from './config.js';
 import { buildUniverse } from './universe.js';
@@ -15,7 +13,6 @@ export const MODE = {
   OVER: 'over',
 };
 
-/** A fresh run, parked in orbit beside the Hearth relay. */
 export function createGame(seed = SEED) {
   const game = {
     seed,
@@ -57,12 +54,10 @@ export function createGame(seed = SEED) {
   return game;
 }
 
-/** The live system the ship is in. */
 export function currentSystem(game) {
   return game.universe[game.sysId];
 }
 
-/** Put the ship in a slow orbit beside the current relay. */
 export function parkAtRelay(game) {
   const sys = currentSystem(game);
   const p = railPosition(sys.relay, game.t, { x: 0, y: 0 });
@@ -77,7 +72,6 @@ export function parkAtRelay(game) {
   ship.trail.length = 0;
 }
 
-/** Arrive in a system from a lane: at the rim, heading in, on a curving path. */
 export function arriveAt(game, sysId) {
   game.sysId = sysId;
   const sys = currentSystem(game);
@@ -97,23 +91,19 @@ export function arriveAt(game, sysId) {
   game.burnSincePass = 0;
 }
 
-/** Show a short message across the top of the screen. */
 export function toast(game, text, color, seconds = 2.6) {
   game.toast = { text, color: color || '#eaf2ff', time: seconds, total: seconds };
 }
 
-/** A label that rises from a point in the world and fades. */
 export function popup(game, x, y, text, color) {
   game.popups.push({ x, y, text, color: color || '#eaf2ff', age: 0 });
   if (game.popups.length > 14) game.popups.shift();
 }
 
-/** Has the ship bought this module? */
 export function hasModule(game, id) {
   return !!game.modules[id];
 }
 
-/** Age the rising labels and the toast by one step. */
 export function tickEffects(game, dt) {
   for (const p of game.popups) p.age += dt;
   while (game.popups.length && game.popups[0].age > 4) game.popups.shift();

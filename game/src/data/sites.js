@@ -1,5 +1,4 @@
 // data/sites.js — what a survey site can be, what it pays, and the 12 relics.
-// A site's value = base x system tier x the coast chain held when you landed.
 
 export const SITE_KINDS = {
   relic: { label: 'RELIC', base: 150, color: '#ffd46b', line: 'An object no one in the lanes has made.' },
@@ -12,7 +11,6 @@ export const SITE_KINDS = {
   signal: { label: 'SIGNAL', base: 65, color: '#9cff6b', line: 'A transmitter, still on.' },
 };
 
-/** The 12 relics, in the order their worlds appear in data/worlds.js. */
 export const RELICS = [
   { name: 'THE GLASS COMPASS', world: 'GLASSWATER', line: 'Points at the next relic, never north.' },
   { name: 'THE HOLLOW KEY', world: 'WICKHOLLOW', line: 'Fits the door no one built.' },
@@ -28,7 +26,6 @@ export const RELICS = [
   { name: 'THE FAR LIGHT', world: 'FARWATCH', line: 'Someone left it on for whoever came last.' },
 ];
 
-/** Relic record for a world name, or null. */
 export function relicFor(worldName) {
   for (const r of RELICS) if (r.world === worldName) return r;
   return null;

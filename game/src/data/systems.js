@@ -1,7 +1,7 @@
-// data/systems.js — the 8 star systems and the 10 lanes between them.
-// Tier is how far from home a system sits; deeper tiers pay more for every
-// find (the map rewards going further). Map x/y place each system on the
-// galaxy chart, which is 1000 x 560 units.
+// data/systems.js — the 8 charted star systems, their 10 lanes, and the 16
+// frontier systems grown around them (data/frontier.js).
+
+import { growFrontier, FRONTIER } from './frontier.js';
 
 export const SYSTEMS = [
   { id: 'hearth', name: 'HEARTH', tier: 1, star: 'yellow', starRadius: 70, mass: 14e6, x: 120, y: 300,
@@ -22,7 +22,6 @@ export const SYSTEMS = [
     blurb: 'A swollen giant star. Its flares reach the inner orbit.' },
 ];
 
-/** Lanes are undirected; length comes from the map positions. */
 export const LANES = [
   ['hearth', 'vesper'], ['hearth', 'tallow'], ['vesper', 'meridian'],
   ['tallow', 'meridian'], ['tallow', 'ossuary'], ['meridian', 'lantern'],
@@ -30,7 +29,12 @@ export const LANES = [
   ['hollow', 'ember'],
 ];
 
-/** Star colours: core, glow and the tint its light gives to the frame. */
+export const CHARTED_SYSTEMS = SYSTEMS.length;
+export const CHARTED_LANES = LANES.length;
+growFrontier(SYSTEMS);
+SYSTEMS.push(...FRONTIER.systems);
+LANES.push(...FRONTIER.lanes);
+
 export const STAR_COLORS = {
   yellow: { core: '#fff6d0', glow: '#ffcf5a', tint: 'rgba(255,200,90,0.10)' },
   orange: { core: '#ffe3b8', glow: '#ff9a3c', tint: 'rgba(255,150,60,0.10)' },
@@ -42,13 +46,11 @@ export const STAR_COLORS = {
   deepred: { core: '#ffd0b0', glow: '#ff4626', tint: 'rgba(255,70,40,0.12)' },
 };
 
-/** Look up a system by id. */
 export function systemById(id) {
   for (let i = 0; i < SYSTEMS.length; i += 1) if (SYSTEMS[i].id === id) return SYSTEMS[i];
   return null;
 }
 
-/** Ids of the systems one lane away from `id`. */
 export function neighbours(id) {
   const out = [];
   for (const [a, b] of LANES) {
@@ -58,7 +60,6 @@ export function neighbours(id) {
   return out;
 }
 
-/** Map length of the lane between two systems (straight line on the chart). */
 export function laneLength(a, b) {
   const sa = systemById(a);
   const sb = systemById(b);

@@ -1,5 +1,4 @@
 // input.js — keyboard and mouse into one small state object. Held keys are
-// read every step; pressed keys are read once (edge-triggered) and cleared.
 
 const held = new Set();
 const pressed = new Set();
@@ -16,7 +15,6 @@ const ALIASES = {
   Digit1: 'n1', Digit2: 'n2', Digit3: 'n3', Digit4: 'n4', Digit5: 'n5', Digit6: 'n6',
 };
 
-/** Attach listeners to the window and the canvas (stage coordinates). */
 export function attachInput(canvas, toStage, onFirstKey) {
   window.addEventListener('keydown', (e) => {
     const name = ALIASES[e.code];
@@ -50,7 +48,6 @@ export function attachInput(canvas, toStage, onFirstKey) {
   window.addEventListener('blur', () => held.clear());
 }
 
-/** Snapshot for one step: held keys, pressed keys and the mouse. */
 export function readInput() {
   const snap = {
     up: held.has('up'), left: held.has('left'), right: held.has('right'),
@@ -63,7 +60,6 @@ export function readInput() {
   return snap;
 }
 
-/** An empty input (autopilot and screenshot scenes fill this in). */
 export function blankInput() {
   return { up: false, left: false, right: false, scanHeld: false, useHeld: false, brake: false, pressed: new Set(), mouse: { x: 0, y: 0, down: false, clicked: false } };
 }

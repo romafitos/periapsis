@@ -1,7 +1,4 @@
 // trajectory.js — the predicted path drawn ahead of the ship. It runs the
-// same physics forward (worlds are on rails, so the future is exact while
-// you coast) and stops at the first world it would hit. The line turns
-// coral when it ends in an impact: the route warns you before you fly it.
 
 import { integrate } from './physics.js';
 import { railPosition } from './orbits.js';

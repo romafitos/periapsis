@@ -1,7 +1,4 @@
 // scanner.js — the pulse. Press S and a ring sweeps out from the ship; every
-// world and anomaly it crosses answers with a label: how many survey sites,
-// whether it can be landed on, what the anomaly is. Revealed things stay
-// marked on the system and on the minimap.
 
 import { SCAN } from './config.js';
 import { SITE_KINDS } from './data/sites.js';
@@ -12,12 +9,10 @@ import { playScan, playPing } from './audio.js';
 
 const p = { x: 0, y: 0 };
 
-/** Full reach of the ring with the current modules. */
 export function scanReach(game) {
   return SCAN.radius * (hasModule(game, 'array') ? SCAN.deepBonus : 1);
 }
 
-/** Start a pulse if the scanner is ready. Returns true when it fired. */
 export function startScan(game) {
   const scan = game.scan;
   if (scan.active || scan.cooldown > 0) return false;
@@ -32,7 +27,6 @@ export function startScan(game) {
   return true;
 }
 
-/** What a revealed world says when the ring reaches it. */
 export function worldAnswer(b) {
   if (!b.landable) return b.name + ' — GAS GIANT · BIG PASS';
   const open = b.sites.filter((s) => !s.done);
@@ -41,7 +35,6 @@ export function worldAnswer(b) {
   return b.name + ' — ' + open.length + ' SITE' + (open.length > 1 ? 'S' : '') + ': ' + names.join(' + ');
 }
 
-/** Grow the ring; reveal what it crosses. */
 export function updateScan(game, sys, dt) {
   const scan = game.scan;
   if (scan.cooldown > 0) scan.cooldown = Math.max(0, scan.cooldown - dt);
@@ -71,7 +64,6 @@ export function updateScan(game, sys, dt) {
   if (scan.t >= SCAN.duration + 0.5) scan.active = false;
 }
 
-/** Radius of the visible ring right now (0 when idle). */
 export function ringRadius(game) {
   const scan = game.scan;
   if (!scan.active) return 0;

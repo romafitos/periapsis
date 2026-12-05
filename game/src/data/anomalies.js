@@ -1,6 +1,6 @@
 // data/anomalies.js — 16 things in open space, 2 per system. A scan reveals
-// them; flying through a revealed one logs a flyby, paid at the coast chain.
-// Storms and flares also hurt: they are hazards you route around or risk.
+import './systems.js';
+import { FRONTIER } from './frontier.js';
 
 export const ANOMALY_KINDS = {
   derelict: { label: 'DERELICT', color: '#ff9f6b', value: 1.4, hazard: 0 },
@@ -9,7 +9,6 @@ export const ANOMALY_KINDS = {
   echo: { label: 'ECHO', color: '#9cff6b', value: 1.2, hazard: 0 },
 };
 
-/** dist = distance from the star; angle in degrees; radius = how big it is. */
 export const ANOMALIES = [
   { sys: 'hearth', kind: 'comet', dist: 820, angle: 60, radius: 60 },
   { sys: 'hearth', kind: 'derelict', dist: 1160, angle: 200, radius: 50 },
@@ -28,6 +27,7 @@ export const ANOMALIES = [
   { sys: 'ember', kind: 'storm', dist: 580, angle: 210, radius: 140 },
   { sys: 'ember', kind: 'comet', dist: 1260, angle: 120, radius: 70 },
 ];
+ANOMALIES.push(...FRONTIER.anomalies);
 
 export function anomaliesOf(sysId) {
   return ANOMALIES.filter((a) => a.sys === sysId);

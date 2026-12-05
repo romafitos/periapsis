@@ -1,6 +1,4 @@
 // data/modules.js — the 6 ship modules a relay sells for banked data.
-// Each one changes the next move: a longer coast, a wider scan, a cheaper
-// lane, a landing that used to be fatal.
 
 export const MODULES = [
   { id: 'tanks', name: 'LONG TANKS', cost: 260, line: '+40 fuel capacity: one more burn per system.' },

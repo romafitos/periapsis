@@ -1,6 +1,4 @@
-// render/chart_view.js — the galaxy chart: 8 systems, 10 lanes, the ship's
-// position, and for the selected lane the full price before you pay it:
-// fuel, oxygen, the tier waiting there, open sites, relics and leads.
+// render/chart_view.js — the galaxy chart: 24 systems, 36 lanes, the ship's
 
 import { VIEW, COLORS } from '../config.js';
 import { SYSTEMS, LANES, STAR_COLORS, systemById } from '../data/systems.js';
@@ -9,7 +7,6 @@ import { drawBackdrop, hexAlpha } from './backdrop.js';
 import { label, text, panel, gauge, font, wrap } from './text.js';
 import { shipGlyph } from './ship.js';
 
-/** Draw the chart with the lane choice panel. */
 export function drawChart(ctx, game, clock) {
   drawBackdrop(ctx, 0, 0, 'white');
   const m = game.map;
@@ -32,7 +29,6 @@ export function drawChart(ctx, game, clock) {
     ctx.stroke();
     if (active) {
       const cost = laneCost(game, target);
-      // Price tag beside the lane, pushed off it along the normal.
       const len = Math.hypot(pb.x - pa.x, pb.y - pa.y) || 1;
       const nx = -(pb.y - pa.y) / len;
       const ny = (pb.x - pa.x) / len;
@@ -50,7 +46,7 @@ export function drawChart(ctx, game, clock) {
     const pt = chartPoint(def);
     const c = STAR_COLORS[def.star];
     const out = systemOutlook(game, def.id);
-    const r = 10 + def.tier * 3;
+    const r = def.frontier ? 5 + def.tier * 2 : 10 + def.tier * 3;
     const glow = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, r * 3);
     glow.addColorStop(0, hexAlpha(c.glow, 0.7));
     glow.addColorStop(1, hexAlpha(c.glow, 0));
@@ -67,15 +63,15 @@ export function drawChart(ctx, game, clock) {
       ctx.arc(pt.x, pt.y, r + 9 + Math.sin(clock * 4) * 2, 0, Math.PI * 2);
       ctx.stroke();
     }
-    label(ctx, def.name, pt.x, pt.y + r + 18, def.id === target ? COLORS.amber : COLORS.text, 18, 'center');
-    label(ctx, 'TIER ' + def.tier + (out.visited ? ' · ' + out.open + ' OPEN' : ' · UNVISITED'), pt.x, pt.y + r + 40, COLORS.dim, 14, 'center');
+    const near = def.frontier && def.id !== target && def.id !== game.sysId;
+    label(ctx, def.name, pt.x, pt.y + r + (near ? 14 : 18), def.id === target ? COLORS.amber : near ? COLORS.dim : COLORS.text, near ? 12 : 18, 'center');
+    label(ctx, near ? 'T' + def.tier + ' · ' + out.open + ' SITES' : 'TIER ' + def.tier + (out.visited ? ' · ' + out.open + ' OPEN' : ' · UNVISITED'), pt.x, pt.y + r + (near ? 29 : 40), COLORS.dim, near ? 11 : 14, 'center');
     if (out.leads > 0) label(ctx, 'RELIC LEAD', pt.x, pt.y - r - 16, COLORS.flame, 16, 'center');
     if (def.id === game.sysId) shipGlyph(ctx, pt.x - r - 18, pt.y, 0, 14, '#ffffff');
   }
   drawLanePanel(ctx, game, target);
 }
 
-/** Right panel: the price of the selected lane and what waits there. */
 function drawLanePanel(ctx, game, target) {
   const def = systemById(target);
   const cost = laneCost(game, target);

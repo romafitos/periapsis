@@ -1,5 +1,4 @@
 // render/relay_view.js — docked at a relay: what was just filed, the bank,
-// a resupply line priced to the data unit, and the 6 modules for sale.
 
 import { VIEW, COLORS, BANK } from '../config.js';
 import { MODULES } from '../data/modules.js';

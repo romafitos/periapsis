@@ -1,6 +1,4 @@
 // render/backdrop.js — deep space behind everything: three parallax star
-// layers, a faint galactic band tinted by the local star, and the star
-// itself with its corona. All seeded, so the sky is the same every visit.
 
 import { VIEW, COLORS } from '../config.js';
 import { makeRng, range } from '../rng.js';
@@ -42,7 +40,6 @@ function buildBand() {
   }
 }
 
-/** Fill the stage with space and parallax stars for a camera position. */
 export function drawBackdrop(ctx, camX, camY, starKind) {
   if (layers.length === 0) buildLayers();
   if (!band) buildBand();
@@ -71,7 +68,6 @@ export function drawBackdrop(ctx, camX, camY, starKind) {
   }
 }
 
-/** The local star: glow, corona spikes and a bright core. */
 export function drawStar(ctx, px, py, pr, starKind, clock) {
   const c = STAR_COLORS[starKind] || STAR_COLORS.yellow;
   const glowR = pr * 4.2;
@@ -105,7 +101,6 @@ export function drawStar(ctx, px, py, pr, starKind, clock) {
   ctx.fill();
 }
 
-/** '#rrggbb' plus alpha to an rgba() string. */
 export function hexAlpha(hex, a) {
   const n = parseInt(hex.slice(1), 16);
   return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';

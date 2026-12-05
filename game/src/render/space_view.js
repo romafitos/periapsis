@@ -1,7 +1,4 @@
 // render/space_view.js — the flight view: star, orbits, worlds, the relay,
-// anomalies, the predicted path, the drift trail, the scan ring and the
-// ship. What you see here is what the physics will do: the dotted path is
-// the real future while you coast.
 
 import { COLORS } from '../config.js';
 import { SITE_KINDS } from '../data/sites.js';
@@ -18,7 +15,6 @@ import { label, font } from './text.js';
 
 const p = { x: 0, y: 0 };
 
-/** Draw the whole flight scene for the current system. */
 export function drawSpace(ctx, game, cam, clock) {
   const sys = currentSystem(game);
   drawBackdrop(ctx, cam.x * cam.zoom, cam.y * cam.zoom, sys.def.star);
@@ -37,7 +33,6 @@ export function drawSpace(ctx, game, cam, clock) {
   drawPopups(ctx, game, cam);
 }
 
-/** The hull is drawn big: it is the one silhouette the player steers. */
 const SHIP_SCALE = 2.3;
 
 function drawOrbits(ctx, sys, cam) {
@@ -298,11 +293,13 @@ function drawPopups(ctx, game, cam) {
     const a = Math.max(0, 1 - pop.age / 4);
     font(ctx, 19);
     const half = ctx.measureText(pop.text).width / 2 + 6;
-    // Keep each popup inside the open middle of the stage, between the panels.
     const x = Math.max(320 + half, Math.min(956 - half, sx(cam, pop.x)));
     let y = sy(cam, pop.y) - pop.age * 10;
-    // Newest label keeps its place; older ones step up so none overlap.
     for (const q of placed) if (Math.abs(q.x - x) < 360 && Math.abs(q.y - y) < 28) y = q.y - 30;
+    if (y < 170) {
+      y = 170;
+      while (placed.some((q) => Math.abs(q.x - x) < 360 && Math.abs(q.y - y) < 28)) y += 30;
+    }
     placed.push({ x, y });
     ctx.globalAlpha = Math.min(1, a * 1.6);
     label(ctx, pop.text, x, y, pop.color, 19, 'center');

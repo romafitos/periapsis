@@ -1,6 +1,4 @@
 // jump.js — the galaxy chart and the lane drive. Every lane prints its fuel
-// and oxygen price, the tier of what waits at the far end and any relic
-// lead before you commit; past the outer orbit, Enter pays and jumps.
 
 import { JUMP, OXYGEN } from './config.js';
 import { SYSTEMS, neighbours, laneLength, systemById } from './data/systems.js';
@@ -8,7 +6,6 @@ import { currentSystem, arriveAt, hasModule, toast, MODE } from './state.js';
 import { playJump, setEngine } from './audio.js';
 import { endRun } from './rules.js';
 
-/** Price of the lane from `from` (default: here) to `to`: { fuel, oxygen, length }. */
 export function laneCost(game, to, from = game.sysId) {
   const length = laneLength(from, to);
   const k = hasModule(game, 'coil') ? JUMP.coilDiscount : 1;
@@ -19,7 +16,6 @@ export function laneCost(game, to, from = game.sysId) {
   };
 }
 
-/** What waits in a system: open sites, relics left, leads pointing there. */
 export function systemOutlook(game, id) {
   const sys = game.universe[id];
   let open = 0;
@@ -35,10 +31,9 @@ export function systemOutlook(game, id) {
   return { open, relics, leads, visited: sys.visited, tier: sys.def.tier };
 }
 
-/** Cheapest lane route from here to Hearth: { hops, fuel, oxygen } (Dijkstra on fuel). */
-export function wayHome(game) {
-  const best = { [game.sysId]: { hops: 0, fuel: 0, oxygen: 0 } };
-  const open = [game.sysId];
+export function wayHome(game, from = game.sysId) {
+  const best = { [from]: { hops: 0, fuel: 0, oxygen: 0 } };
+  const open = [from];
   while (open.length) {
     open.sort((a, b) => best[a].fuel - best[b].fuel);
     const at = open.shift();
@@ -51,7 +46,6 @@ export function wayHome(game) {
   return best.hearth;
 }
 
-/** Open the chart; `armed` says whether a jump can be made from here. */
 export function openMap(game, armed) {
   const options = neighbours(game.sysId);
   game.map = { cursor: 0, options, armed, from: game.sysId };
@@ -59,7 +53,6 @@ export function openMap(game, armed) {
   setEngine(false);
 }
 
-/** One step on the chart: pick a lane, commit or close. */
 export function updateMap(game, input) {
   const m = game.map;
   const p = input.pressed;
@@ -81,7 +74,6 @@ export function updateMap(game, input) {
   if (p.has('confirm') || p.has('jump')) commitJump(game, m.options[m.cursor]);
 }
 
-/** Pay for the lane and arrive at the rim of the next system. */
 export function commitJump(game, to) {
   const m = game.map;
   if (!m.armed) {
@@ -108,7 +100,6 @@ export function commitJump(game, to) {
   return true;
 }
 
-/** Where a system sits on the 1280x720 chart screen. */
 export function chartPoint(def) {
   return { x: 70 + def.x * 0.8, y: 150 + def.y * 0.92 };
 }

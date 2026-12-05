@@ -1,7 +1,4 @@
 // render/planets.js — paints a world so it reads as a place at a glance:
-// gas giants get wavy bands and a storm, oceans get continents and cloud,
-// lava gets glowing cracks, crystal gets facets, rock and ash get craters.
-// Painted once into a cached texture; light is added every frame.
 
 import { hashString, makeRng, range } from '../rng.js';
 
@@ -37,7 +34,6 @@ const ATMOS = {
 
 const cache = new Map();
 
-/** The cached surface texture for a world at a pixel radius. */
 function texture(world, pr) {
   const size = Math.max(8, Math.ceil(pr * 2));
   const key = world.name + ':' + size;
@@ -52,7 +48,7 @@ function texture(world, pr) {
   g.beginPath();
   g.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
   g.clip();
-  if (world.kind === 'gas') paintGas(g, size, rng, GAS[world.sys] || GAS.hearth);
+  if (world.kind === 'gas') paintGas(g, size, rng, gasPalette(world));
   else paintSolid(g, size, rng, world.kind);
   g.restore();
   cache.set(key, c);
@@ -80,7 +76,6 @@ function paintGas(g, s, rng, pal) {
     g.fill();
   }
   g.globalAlpha = 1;
-  // The storm: an oval with a lighter core.
   const cx = s * range(rng, 0.3, 0.7);
   const cy = s * range(rng, 0.55, 0.72);
   g.beginPath();
@@ -208,7 +203,6 @@ function paintSolid(g, s, rng, kind) {
   }
 }
 
-/** Half of a ring system: back (behind the planet) or front. */
 function ring(ctx, px, py, pr, front, tint) {
   ctx.save();
   ctx.translate(px, py);
@@ -234,13 +228,13 @@ function ring(ctx, px, py, pr, front, tint) {
  * direction `light` (radians, pointing from the world toward its star).
  */
 export function paintWorld(ctx, world, px, py, pr, light) {
-  const ringTint = world.kind === 'gas' ? (GAS[world.sys] || GAS.hearth)[2] : '#ddd';
+  const ringTint = world.kind === 'gas' ? gasPalette(world)[2] : '#ddd';
+  const lx = Math.cos(light);
+  const ly = Math.sin(light);
+  if (pr > 10) halo(ctx, world, px, py, pr, lx, ly);
   if (world.ring) ring(ctx, px, py, pr, false, ringTint);
   const tex = texture(world, pr);
   ctx.drawImage(tex, px - pr, py - pr, pr * 2, pr * 2);
-  // Night side: a gradient across the disc, dark away from the star.
-  const lx = Math.cos(light);
-  const ly = Math.sin(light);
   ctx.save();
   ctx.beginPath();
   ctx.arc(px, py, pr, 0, Math.PI * 2);
@@ -252,8 +246,14 @@ export function paintWorld(ctx, world, px, py, pr, light) {
   shade.addColorStop(1, 'rgba(3,5,14,0.9)');
   ctx.fillStyle = shade;
   ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+  const vol = ctx.createRadialGradient(px + lx * pr * 0.45, py + ly * pr * 0.45, pr * 0.05, px, py, pr);
+  vol.addColorStop(0, 'rgba(255,255,255,0.28)');
+  vol.addColorStop(0.35, 'rgba(255,255,255,0.04)');
+  vol.addColorStop(0.8, 'rgba(0,0,0,0)');
+  vol.addColorStop(1, 'rgba(0,0,10,0.45)');
+  ctx.fillStyle = vol;
+  ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
   ctx.restore();
-  // Atmosphere rim on the lit side.
   const atmos = ATMOS[world.kind];
   if (atmos && pr > 6) {
     ctx.beginPath();
@@ -265,7 +265,24 @@ export function paintWorld(ctx, world, px, py, pr, light) {
   if (world.ring) ring(ctx, px, py, pr, true, ringTint);
 }
 
-/** Clear cached textures (zoom changes or a new run). */
+function gasPalette(world) {
+  return GAS[world.sys] || Object.values(GAS)[hashString(world.sys) % 8];
+}
+
+function halo(ctx, world, px, py, pr, lx, ly) {
+  const tint = world.kind === 'gas' ? gasPalette(world)[0] : (PALETTES[world.kind] || PALETTES.rock)[2];
+  const g = ctx.createRadialGradient(px + lx * pr * 0.2, py + ly * pr * 0.2, pr * 0.9, px, py, pr * 1.9);
+  g.addColorStop(0, hexA(tint, 0.32));
+  g.addColorStop(1, hexA(tint, 0));
+  ctx.fillStyle = g;
+  ctx.fillRect(px - pr * 2, py - pr * 2, pr * 4, pr * 4);
+}
+
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+
 export function clearPlanetCache() {
   cache.clear();
 }

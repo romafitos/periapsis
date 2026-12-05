@@ -1,6 +1,4 @@
 // render/route_card.js — the forecast on the flight screen. WAY HOME prices
-// the cheapest lanes back to Hearth against the tanks and the oxygen clock;
-// YOUR MOVE prices every lane out, what waits there and the air you arrive with.
 
 import { COLORS } from '../config.js';
 import { neighbours, systemById } from '../data/systems.js';
@@ -8,7 +6,6 @@ import { laneCost, systemOutlook, wayHome } from '../jump.js';
 import { flightDrain } from '../flight.js';
 import { text, panel, fit, font } from './text.js';
 
-/** Price every lane out of here, cheapest first. */
 export function laneQuotes(game) {
   const quotes = [];
   for (const id of neighbours(game.sysId)) {
@@ -22,13 +19,21 @@ export function laneQuotes(game) {
   return quotes;
 }
 
-/** m:ss of oxygen left at the flight drain. */
+/** Every lane from here, judged: can you still reach HEARTH after taking it? */
+export function laneVerdicts(game) {
+  return laneQuotes(game).map((q) => {
+    const back = q.id === 'hearth' ? { fuel: 0, oxygen: 0, hops: 0 } : wayHome(game, q.id);
+    const fuelAfter = Math.floor(game.ship.fuel) - q.cost.fuel - back.fuel;
+    const airAfter = Math.floor(game.oxygen) - q.cost.oxygen - back.oxygen;
+    return { ...q, back, fuelAfter, airAfter, safe: fuelAfter >= 0 && airAfter >= 0 };
+  });
+}
+
 export function airClock(game) {
   const s = Math.max(0, Math.floor(game.oxygen / flightDrain(game)));
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
 
-/** The way home in two lines: route price, then the verdict the tanks give. */
 export function homeForecast(game) {
   if (game.sysId === 'hearth') return { route: 'YOU ARE AT HEARTH · RELAY IN SYSTEM', verdict: 'HOME · FILE AND RESUPPLY HERE', ok: true };
   const h = wayHome(game);
@@ -40,9 +45,8 @@ export function homeForecast(game) {
   return { route, verdict: 'HOME IN RANGE · ' + spare + '% O2 TO SPARE', ok: true };
 }
 
-/** The card: WAY HOME forecast, then one priced row per lane. */
 export function drawRouteCard(ctx, game, x, y, w) {
-  const quotes = laneQuotes(game).slice(0, 3);
+  const quotes = laneVerdicts(game).slice(0, 3);
   const h = 132 + quotes.length * 44;
   const r = x + w - 16;
   panel(ctx, x, y, w, h);
@@ -64,7 +68,7 @@ export function drawRouteCard(ctx, game, x, y, w) {
     text(ctx, 'ABC'[i] + '  ' + fit(ctx, q.name, w - 150), x + 16, ry, q.look.visited ? COLORS.dim : COLORS.text, 15);
     text(ctx, q.cost.fuel + ' · ' + q.cost.oxygen + '%', r, ry, COLORS.amber, 15, 'right');
     const pays = 'T' + q.look.tier + ' · ' + q.look.open + ' SITES' + (q.look.relics ? ' · ' + q.look.relics + ' RELIC' : '');
-    const verdict = q.fuelShort ? 'SHORT ' + q.fuelShort + ' FUEL' : q.airLeft < 5 ? 'NO AIR' : 'O2 ' + q.airLeft + '% LEFT';
+    const verdict = q.fuelShort ? 'SHORT ' + q.fuelShort + ' FUEL' : q.airLeft < 5 ? 'NO AIR' : !q.safe ? 'NO WAY HOME' : 'O2 ' + q.airLeft + '% LEFT';
     text(ctx, pays, x + 34, ry + 18, q.look.leads ? COLORS.flame : COLORS.cyan, 12);
     text(ctx, verdict, r, ry + 18, verdict.startsWith('O2') ? COLORS.lime : COLORS.coral, 12, 'right');
   }

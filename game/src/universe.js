@@ -1,6 +1,4 @@
 // universe.js — turns the data tables into live systems: bodies on rails with
-// their gravity, survey sites with their state, the relay station and the
-// anomalies. Built once per run; each system keeps what you found in it.
 
 import { SYSTEMS } from './data/systems.js';
 import { worldsOf } from './data/worlds.js';
@@ -9,7 +7,6 @@ import { angularSpeed, worldGm } from './orbits.js';
 
 const DEG = Math.PI / 180;
 
-/** Build one system's live state from its table rows. */
 function buildSystem(def) {
   const bodies = worldsOf(def.id).map((w) => ({
     world: w,
@@ -44,14 +41,12 @@ function buildSystem(def) {
   return { def, bodies, relay, anomalies, outer, visited: false, scans: 0 };
 }
 
-/** Every system of a fresh run, keyed by id. */
 export function buildUniverse() {
   const out = {};
   for (const def of SYSTEMS) out[def.id] = buildSystem(def);
   return out;
 }
 
-/** Counts used by the self-test and the title line. */
 export function universeCounts(universe) {
   let worlds = 0;
   let sites = 0;

@@ -1,13 +1,10 @@
 // audio.js — a tiny WebAudio synth: no sound files, every cue is built from
-// oscillators and noise. Silent until the first key press (browsers require
-// a gesture) and always silent while a screenshot scene renders.
 
 let ctx = null;
 let master = null;
 let engine = null;
 let muted = false;
 
-/** Create the audio graph on the first user gesture. */
 export function unlockAudio() {
   if (ctx || muted) return;
   const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
@@ -18,13 +15,11 @@ export function unlockAudio() {
   master.connect(ctx.destination);
 }
 
-/** Turn every cue off (screenshot scenes) or back on. */
 export function setMuted(value) {
   muted = value;
   if (master) master.gain.value = value ? 0 : 0.32;
 }
 
-/** One enveloped oscillator note. */
 function tone(freq, length, type = 'sine', gain = 0.5, slideTo = 0, delay = 0) {
   if (!ctx || muted) return;
   const t0 = ctx.currentTime + delay;
@@ -42,7 +37,6 @@ function tone(freq, length, type = 'sine', gain = 0.5, slideTo = 0, delay = 0) {
   osc.stop(t0 + length + 0.05);
 }
 
-/** A short burst of filtered noise (impacts, jumps). */
 function noise(length, cutoff, gain = 0.4) {
   if (!ctx || muted) return;
   const frames = Math.floor(ctx.sampleRate * length);
@@ -66,7 +60,6 @@ function noise(length, cutoff, gain = 0.4) {
   src.start();
 }
 
-/** The engine hum follows the throttle. */
 export function setEngine(on) {
   if (!ctx || muted) return;
   if (!engine) {

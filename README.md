@@ -6,7 +6,7 @@
 [![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/romafitos/periapsis/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
 [![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/romafitos/periapsis/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
 
-A survey pilot in a swept-wing ship, PERIWINKLE, flies eight star systems under real
+A survey pilot in a swept-wing ship, PERIWINKLE, flies 24 star systems (8 charted, 16 frontier) under real
 two-body gravity. Every world swings on its orbit; your dotted path bends round each one
 before you commit to it. Fly close past a world without touching the engine and the
 **coast chain** climbs: x2, x3, up to x5. Every find you make is multiplied by it. Burn
@@ -33,6 +33,9 @@ Oxygen is the clock. Four endings: **HOMEWARD**, **DEEP LISTENER**, **LOST TO TH
 
 ## Numbers
 
-8 systems · 10 lanes · 32 worlds · 48 survey sites · 12 relics · 16 anomalies ·
+24 systems · 36 lanes · 96 worlds · 144 survey sites · 12 relics · 48 anomalies ·
 6 modules · 4 endings. `game/src/selftest.js` checks those counts against the data
-tables at boot.
+tables at boot. The 16 frontier systems are grown from one fixed seed in
+`game/src/data/frontier.js`, so every run flies the same galaxy. The flight HUD's
+FORECAST line (`game/src/render/forecast.js`) prices every lane out of the system
+against the way home and says which ones strand you.

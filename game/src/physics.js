@@ -1,6 +1,4 @@
 // physics.js — gravity and motion. The ship is pulled by the star and by
-// every world (worlds on rails, so their pull at any future time is known).
-// Semi-implicit Euler at a fixed step: stable orbits, honest drift.
 
 import { railPosition } from './orbits.js';
 
@@ -45,7 +43,6 @@ export function gravityAt(sys, t, x, y, out) {
   return out;
 }
 
-/** Advance a point mass one step under gravity plus an extra acceleration. */
 export function integrate(body, sys, t, dt, extraX, extraY, scratch) {
   gravityAt(sys, t, body.x, body.y, scratch);
   body.vx += (scratch.x + extraX) * dt;

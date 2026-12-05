@@ -1,6 +1,4 @@
 // main.js — boots PERIAPSIS: sizes the 1280x720 stage to the window, runs
-// the fixed-step loop, sends each step to the current mode's update, and
-// draws the matching view. With ?shot=N it renders a screenshot scene once.
 
 import { VIEW, STEP } from './config.js';
 import { createGame, MODE, tickEffects } from './state.js';
@@ -38,7 +36,6 @@ function toStage(cx, cy) {
   return { x: (cx - r.left) * (VIEW.width / r.width), y: (cy - r.top) * (VIEW.height / r.height) };
 }
 
-/** Draw one frame of whatever mode the game is in. */
 export function render(game, cam, clock, showHelp = false) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (game.mode === MODE.TITLE) drawTitle(ctx, clock);
@@ -58,7 +55,6 @@ export function render(game, cam, clock, showHelp = false) {
   if (showHelp) drawHelp(ctx);
 }
 
-/** The flight gauges, a little smaller, so oxygen stays in view on foot. */
 function drawSurfaceGauges(game) {
   ctx.save();
   ctx.translate(16, 84);
@@ -68,7 +64,6 @@ function drawSurfaceGauges(game) {
   ctx.restore();
 }
 
-/** One fixed step of the current mode. */
 export function step(game, input, dt) {
   if (game.mode === MODE.FLIGHT) updateFlight(game, input, dt);
   else if (game.mode === MODE.SURFACE) updateSurface(game, input, dt);

@@ -1,7 +1,4 @@
 // surface.js — on the ground. The lander sets down on a pad; the rover
-// drives out to the two survey sites (hold E to survey), and must drive back
-// to the lander to lift off. Oxygen drains twice as fast down here, and the
-// coast chain you landed with multiplies everything you find.
 
 import { SURFACE, OXYGEN } from './config.js';
 import { SITE_KINDS, relicFor } from './data/sites.js';
@@ -13,7 +10,6 @@ import { addEntry } from './logbook.js';
 import { playLand, playFind, setEngine } from './audio.js';
 import { endRun } from './rules.js';
 
-/** Set down on a world and switch to the surface. */
 export function beginLanding(game, body) {
   const terrain = makeTerrain(body.world);
   game.surface = {
@@ -34,12 +30,10 @@ export function beginLanding(game, body) {
   toast(game, 'TOUCHDOWN ' + body.name + ' — CHAIN x' + game.surface.mult + ' LOCKED FOR THIS LANDING', '#9cff6b');
 }
 
-/** Gravity on this surface, scaled from the world's pull. */
 function surfaceGravity(body) {
   return 120 + body.r * 2.2;
 }
 
-/** One fixed step on the ground. */
 export function updateSurface(game, input, dt) {
   const s = game.surface;
   const sys = currentSystem(game);
@@ -58,7 +52,6 @@ export function updateSurface(game, input, dt) {
   rover.vy += surfaceGravity(s.body) * dt;
   rover.y += rover.vy * dt;
   if (rover.y >= ground) {
-    // Wheels on the ground: ride the terrain, no launch off crests.
     rover.y = ground;
     rover.vy = 0;
   }
@@ -68,7 +61,6 @@ export function updateSurface(game, input, dt) {
   s.camera += (rover.x - 520 - s.camera) * Math.min(1, dt * 4);
   s.camera = Math.max(0, Math.min(SURFACE.width - 1280, s.camera));
 
-  // Survey: hold E at a site.
   for (const spot of s.sites) {
     if (spot.site.done) continue;
     const near = Math.abs(rover.x - spot.x) < 46;
@@ -96,7 +88,6 @@ export function updateSurface(game, input, dt) {
   }
 }
 
-/** A site is surveyed: log it at the landing's chain. */
 function completeSurvey(game, sys, spot) {
   const s = game.surface;
   const kind = SITE_KINDS[spot.site.kind];
@@ -116,7 +107,6 @@ function completeSurvey(game, sys, spot) {
   playFind(!!relic);
 }
 
-/** Back to orbit, two radii up, moving with the world. */
 export function liftOff(game) {
   const s = game.surface;
   const b = s.body;

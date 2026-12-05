@@ -1,15 +1,11 @@
 // render/text.js — small drawing helpers shared by every view: labels with
-// a dark halo so they read over planets, rounded panels, bars and fitting
-// long text into a width.
 
 import { FONT, COLORS } from '../config.js';
 
-/** Set a bold or regular font of a pixel size. */
 export function font(ctx, size, weight = 'bold') {
   ctx.font = weight + ' ' + size + 'px ' + FONT;
 }
 
-/** Text with a dark halo: legible over any background. */
 export function label(ctx, text, x, y, color = COLORS.text, size = 14, align = 'left', weight = 'bold') {
   font(ctx, size, weight);
   ctx.textAlign = align;
@@ -22,7 +18,6 @@ export function label(ctx, text, x, y, color = COLORS.text, size = 14, align = '
   ctx.fillText(text, x, y);
 }
 
-/** Plain text, no halo (inside panels). */
 export function text(ctx, str, x, y, color = COLORS.text, size = 14, align = 'left', weight = 'bold') {
   font(ctx, size, weight);
   ctx.textAlign = align;
@@ -31,7 +26,6 @@ export function text(ctx, str, x, y, color = COLORS.text, size = 14, align = 'le
   ctx.fillText(str, x, y);
 }
 
-/** Shorten a string with an ellipsis until it fits `width` at the current font. */
 export function fit(ctx, str, width) {
   if (ctx.measureText(str).width <= width) return str;
   let s = str;
@@ -39,7 +33,6 @@ export function fit(ctx, str, width) {
   return s + '…';
 }
 
-/** Rounded rectangle path. */
 export function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -50,7 +43,6 @@ export function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/** A translucent instrument panel with a thin edge. */
 export function panel(ctx, x, y, w, h, edge = COLORS.panelEdge, fill = COLORS.panel) {
   roundRect(ctx, x, y, w, h, 10);
   ctx.fillStyle = fill;
@@ -60,7 +52,6 @@ export function panel(ctx, x, y, w, h, edge = COLORS.panelEdge, fill = COLORS.pa
   ctx.stroke();
 }
 
-/** A horizontal gauge: label, bar and value. */
 export function gauge(ctx, x, y, w, frac, color, name, value, size = 12) {
   text(ctx, name, x, y, COLORS.dim, size);
   const bx = x;
@@ -78,7 +69,6 @@ export function gauge(ctx, x, y, w, frac, color, name, value, size = 12) {
   text(ctx, value, x + w, y, COLORS.text, size + 1, 'right');
 }
 
-/** Wrap text into lines no wider than `width`; returns the lines. */
 export function wrap(ctx, str, width) {
   const words = str.split(' ');
   const lines = [];

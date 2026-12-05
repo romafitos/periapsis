@@ -1,7 +1,4 @@
 // render/surface_view.js — the ground: a sky coloured by the world, the
-// star and the system's giant hanging overhead, two ridgelines of parallax,
-// the terrain with its props, the lander, the survey beacons and the rover.
-// A surveyed site raises a discovery card that shows how its value is made.
 
 import { VIEW, COLORS, SURFACE } from '../config.js';
 import { SITE_KINDS } from '../data/sites.js';
@@ -23,7 +20,6 @@ const SKIES = {
   ash: ['#1e1e24', '#8a8680', '#6a6660', '#46433f'],
 };
 
-/** Draw the surface scene (world first, then HUD bits that belong to it). */
 export function drawSurface(ctx, game, clock) {
   const s = game.surface;
   const sys = currentSystem(game);
@@ -293,7 +289,6 @@ function drawCard(ctx, card, roverY) {
   ctx.globalAlpha = 1;
 }
 
-/** The rover is drawn larger than life so it reads as a vehicle at a glance. */
 const ROVER_SCALE = 1.5;
 
 export { SURFACE };

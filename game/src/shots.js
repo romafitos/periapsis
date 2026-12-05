@@ -1,8 +1,4 @@
 // shots.js — the four screenshot scenes behind ?shot=1..4. Each builds a
-// run with the real rules: earlier finds are logged with addEntry and filed
-// with fileAll, then the scene plays steps forward with scripted input
-// (coast, scan, drive, survey) so the frame is what play really shows.
-// Same code, same seed, same frame, every time.
 
 import { createGame, MODE, arriveAt, tickEffects } from './state.js';
 import { updateFlight } from './flight.js';
@@ -17,7 +13,6 @@ import { makeCamera } from './render/camera.js';
 
 const DT = 1 / 60;
 
-/** Finds made before the scene starts, logged through the real logbook. */
 function history(game, upto) {
   const past = [
     { kind: 'fossil', title: 'FOSSIL · MOTHERWELL', sys: 'hearth', base: 80, tier: 1, mult: 1 },
@@ -43,7 +38,6 @@ function history(game, upto) {
   }
 }
 
-/** Mark the worlds behind logged finds as surveyed, so the map agrees with the log. */
 function markDone(game, names) {
   for (const id of Object.keys(game.universe)) {
     for (const b of game.universe[id].bodies) {
@@ -55,7 +49,6 @@ function markDone(game, names) {
   }
 }
 
-/** Shot 1 — the cover: a coasting slingshot round Meridian Blue, chain x3, scan answering. */
 function shotFlight() {
   const game = createGame();
   history(game, 7);
@@ -85,8 +78,6 @@ function shotFlight() {
   const q = railPosition(giant, game.t, { x: 0, y: 0 });
   cam.zoom = SHOT1_ZOOM;
   cam.targetZoom = SHOT1_ZOOM;
-  // Frame the giant left of centre, so the ship leaving it, its trail and
-  // the path ahead all sit in the open middle of the stage, clear of panels.
   cam.x = q.x + SHOT1_GIANT_DX / SHOT1_ZOOM;
   cam.y = q.y + SHOT1_GIANT_DY / SHOT1_ZOOM;
   return { game, cam, clock: frames * DT };
@@ -98,7 +89,6 @@ const SHOT1_ZOOM = 1.1;
 const SHOT1_GIANT_DX = 120;
 const SHOT1_GIANT_DY = 30;
 
-/** Shot 2 — on Glasswater: the rover has just surveyed the relic, card up. */
 function shotSurface() {
   const game = createGame();
   history(game, 5);
@@ -127,7 +117,6 @@ function shotSurface() {
   return { game, cam: makeCamera(), clock: frames * DT };
 }
 
-/** Shot 3 — the galaxy chart from Meridian: lane prices, a relic lead, tiers. */
 function shotChart() {
   const game = createGame();
   history(game, 8);
@@ -147,7 +136,6 @@ function shotChart() {
   return { game, cam: makeCamera(), clock: 3.2 };
 }
 
-/** Shot 4 — the end: wrecked in an Ossuary ion storm with finds still carried. */
 function shotResults() {
   const game = createGame();
   history(game, 12);
@@ -161,7 +149,6 @@ function shotResults() {
   return { game, cam: makeCamera(), clock: 2 };
 }
 
-/** Build the scene for ?shot=N. */
 export function runShot(n) {
   if (n === '2') return shotSurface();
   if (n === '3') return shotChart();

@@ -1,7 +1,4 @@
 // slingshot.js — the coast chain, PERIAPSIS's one rule: burn and you pay,
-// coast and gravity pays you. Each close pass of a world (its periapsis)
-// made without burning adds +1 to the chain; every find is multiplied by
-// x(1 + chain). Burning the engine past a short grace breaks the chain.
 
 import { CHAIN } from './config.js';
 import { railPosition } from './orbits.js';
@@ -10,12 +7,10 @@ import { playPass, playBreak } from './audio.js';
 
 const p = { x: 0, y: 0 };
 
-/** Current multiplier for finds. */
 export function chainMultiplier(game) {
   return 1 + game.chain;
 }
 
-/** Record burn time; break the chain once the grace is spent. */
 export function noteBurn(game, dt) {
   game.burnSincePass += dt;
   game.stats.burnSeconds += dt;
@@ -26,7 +21,6 @@ export function noteBurn(game, dt) {
   }
 }
 
-/** Watch every world for a close pass; returns the pass made this step, if any. */
 export function updatePasses(game, sys) {
   const ship = game.ship;
   const speed = Math.hypot(ship.vx, ship.vy);
@@ -70,7 +64,6 @@ export function updatePasses(game, sys) {
   return made;
 }
 
-/** How far gravity bent the path, in whole degrees (0-180). */
 function turnDegrees(a, b) {
   let d = Math.abs(b - a) % (Math.PI * 2);
   if (d > Math.PI) d = Math.PI * 2 - d;

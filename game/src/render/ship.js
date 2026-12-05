@@ -1,11 +1,7 @@
 // render/ship.js — the survey ship PERIWINKLE: a white swept-wing hull with
-// an orange spine stripe, twin engine pods and a cyan canopy. Drawn at a
-// fixed screen size so its silhouette always reads, with a layered flame
-// when the engine burns and side puffs when it turns.
 
 import { COLORS } from '../config.js';
 
-/** Draw the ship at stage (x, y) pointing along `angle`. */
 export function drawShip(ctx, x, y, angle, scale, burning, turning, clock, flash = 0) {
   ctx.save();
   ctx.translate(x, y);
@@ -19,10 +15,8 @@ export function drawShip(ctx, x, y, angle, scale, burning, turning, clock, flash
     ctx.ellipse(14, side * 9, 4, 2, side * 0.6, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Soft glow so the hull separates from dark space.
   ctx.shadowColor = 'rgba(160,220,255,0.55)';
   ctx.shadowBlur = 10;
-  // Wings.
   ctx.fillStyle = '#c9d3e6';
   ctx.strokeStyle = '#0a1020';
   ctx.lineWidth = 1.6;
@@ -37,7 +31,6 @@ export function drawShip(ctx, x, y, angle, scale, burning, turning, clock, flash
     ctx.stroke();
   }
   ctx.shadowBlur = 0;
-  // Engine pods.
   ctx.fillStyle = '#7d8aa6';
   for (const side of [-1, 1]) {
     ctx.beginPath();
@@ -45,7 +38,6 @@ export function drawShip(ctx, x, y, angle, scale, burning, turning, clock, flash
     ctx.fill();
     ctx.stroke();
   }
-  // Hull.
   ctx.fillStyle = COLORS.hull;
   ctx.beginPath();
   ctx.moveTo(26, 0);
@@ -59,14 +51,12 @@ export function drawShip(ctx, x, y, angle, scale, burning, turning, clock, flash
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  // Spine stripe.
   ctx.strokeStyle = COLORS.stripe;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(18, 0);
   ctx.lineTo(-16, 0);
   ctx.stroke();
-  // Canopy.
   ctx.fillStyle = COLORS.cyan;
   ctx.beginPath();
   ctx.ellipse(10, 0, 5, 2.8, 0, 0, Math.PI * 2);
@@ -85,7 +75,6 @@ export function drawShip(ctx, x, y, angle, scale, burning, turning, clock, flash
   ctx.restore();
 }
 
-/** The engine flame: three nested tongues that flicker with the clock. */
 function drawFlame(ctx, clock) {
   const f = 0.8 + 0.2 * Math.sin(clock * 47) + 0.1 * Math.sin(clock * 83);
   const layers = [
@@ -106,7 +95,6 @@ function drawFlame(ctx, clock) {
   }
 }
 
-/** A tiny ship glyph for the minimap and chart. */
 export function shipGlyph(ctx, x, y, angle, size = 7, color = COLORS.hull) {
   ctx.save();
   ctx.translate(x, y);
